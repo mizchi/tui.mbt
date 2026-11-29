@@ -8,17 +8,17 @@ import {
 }
 
 // Values
-pub fn dump_layout(@crater-core.Layout, Int, Int, Int) -> String
+pub fn dump_layout(@crater-core.Layout, Int32, Int32, Int32) -> String
 
-pub fn find_layout_by_id(@crater-core.Layout, String, Int, Int) -> HitTestResult?
+pub fn find_layout_by_id(@crater-core.Layout, String, Int32, Int32) -> HitTestResult?
 
 pub fn find_layout_by_id_root(@crater-core.Layout, String) -> HitTestResult?
 
-pub fn handle_click(@crater-core.Layout, EventHandlers, Int, Int) -> Bool
+pub fn handle_click(@crater-core.Layout, EventHandlers, Int32, Int32) -> Bool
 
-pub fn hit_test(@crater-core.Layout, Int, Int, Int, Int) -> HitTestResult?
+pub fn hit_test(@crater-core.Layout, Int32, Int32, Int32, Int32) -> HitTestResult?
 
-pub fn hit_test_root(@crater-core.Layout, Int, Int) -> HitTestResult?
+pub fn hit_test_root(@crater-core.Layout, Int32, Int32) -> HitTestResult?
 
 pub fn layout_rects_root(@crater-core.Layout) -> Array[HitTestResult]
 
@@ -46,7 +46,7 @@ pub fn FocusManager::blur(Self) -> Unit
 pub fn FocusManager::focus(Self, String) -> Unit
 pub fn FocusManager::focus_next(Self) -> Unit
 pub fn FocusManager::focus_prev(Self) -> Unit
-pub fn FocusManager::focusable_count(Self) -> Int
+pub fn FocusManager::focusable_count(Self) -> Int32
 pub fn FocusManager::get_focused(Self) -> String?
 pub fn FocusManager::get_mode(Self) -> InputMode
 pub fn FocusManager::is_editing(Self) -> Bool
@@ -64,19 +64,20 @@ pub(all) enum FocusState {
 
 pub(all) struct HitTestResult {
   id : String
-  x : Int
-  y : Int
-  width : Int
-  height : Int
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
   role : @core.Role?
 }
 
+#derive(@debug.Debug)
 pub(all) enum InputEvent {
   Key(KeyEvent)
   Mouse(MouseEvent)
-  Resize(Int, Int)
+  Resize(Int32, Int32)
   Unknown(String)
-} derive(@debug.Debug)
+}
 pub fn InputEvent::is_arrow(Self) -> SpecialKey?
 pub fn InputEvent::is_backtab(Self) -> Bool
 pub fn InputEvent::is_char(Self, Char) -> Bool
@@ -97,16 +98,18 @@ pub(all) enum InputMode {
   Editing
 }
 
+#derive(@debug.Debug)
 pub(all) enum KeyEvent {
   Char(Char, KeyModifier)
   Special(SpecialKey, KeyModifier)
-} derive(@debug.Debug)
+}
 pub fn KeyEvent::is_char(Self, Char) -> Bool
 pub fn KeyEvent::is_ctrl_c(Self) -> Bool
 pub fn KeyEvent::is_ctrl_q(Self) -> Bool
 pub fn KeyEvent::is_special(Self, SpecialKey) -> Bool
 pub impl Show for KeyEvent
 
+#derive(@debug.Debug)
 pub(all) enum KeyModifier {
   None
   Shift
@@ -116,9 +119,10 @@ pub(all) enum KeyModifier {
   CtrlAlt
   ShiftAlt
   CtrlShiftAlt
-} derive(@debug.Debug)
+}
 pub impl Show for KeyModifier
 
+#derive(@debug.Debug)
 pub(all) enum MouseButton {
   Left
   Middle
@@ -126,26 +130,29 @@ pub(all) enum MouseButton {
   ScrollUp
   ScrollDown
   None
-} derive(@debug.Debug)
+}
 pub impl Show for MouseButton
 
+#derive(@debug.Debug)
 pub(all) struct MouseEvent {
   button : MouseButton
   event_type : MouseEventType
-  x : Int
-  y : Int
+  x : Int32
+  y : Int32
   modifier : KeyModifier
-} derive(@debug.Debug)
+}
 pub impl Show for MouseEvent
 
+#derive(@debug.Debug)
 pub(all) enum MouseEventType {
   Press
   Release
   Move
   Drag
-} derive(@debug.Debug)
+}
 pub impl Show for MouseEventType
 
+#derive(@debug.Debug)
 pub(all) enum SpecialKey {
   Up
   Down
@@ -162,8 +169,8 @@ pub(all) enum SpecialKey {
   Backspace
   Enter
   Escape
-  F(Int)
-} derive(@debug.Debug)
+  F(Int32)
+}
 pub impl Show for SpecialKey
 
 // Type aliases

@@ -3,7 +3,7 @@
 
 ///|
 test "VNodeTestHarness: basic render" {
-  let harness = VNodeTestHarness::new(width=20, height=5)
+  let harness = @testing.VNodeTestHarness::new(width=20, height=5)
   let node = @vnode.text("Hello World")
   let _ = harness.render(node)
   assert_true(harness.contains("Hello World"))
@@ -11,7 +11,7 @@ test "VNodeTestHarness: basic render" {
 
 ///|
 test "VNodeTestHarness: column layout" {
-  let harness = VNodeTestHarness::new(width=20, height=5)
+  let harness = @testing.VNodeTestHarness::new(width=20, height=5)
   let node = @vnode.column([@vnode.text("Line 1"), @vnode.text("Line 2")])
   let _ = harness.render(node)
   assert_true(harness.contains("Line 1"))
@@ -20,7 +20,7 @@ test "VNodeTestHarness: column layout" {
 
 ///|
 test "VNodeTestHarness: grid layout" {
-  let harness = VNodeTestHarness::new(width=30, height=5)
+  let harness = @testing.VNodeTestHarness::new(width=30, height=5)
   let node = @vnode.grid(columns=[1.0, 1.0], [
     @vnode.text("A"),
     @vnode.text("B"),
@@ -36,7 +36,7 @@ test "VNodeTestHarness: grid layout" {
 
 ///|
 test "VNodeTestHarness: grid_area basic" {
-  let harness = VNodeTestHarness::new(width=30, height=8)
+  let harness = @testing.VNodeTestHarness::new(width=30, height=8)
   let node = @vnode.grid(areas=["header header", "sidebar main"], gap=1.0, [
     @vnode.grid_area("header", @vnode.text("Header")),
     @vnode.grid_area("sidebar", @vnode.text("Sidebar")),
@@ -50,7 +50,7 @@ test "VNodeTestHarness: grid_area basic" {
 
 ///|
 test "VNodeTestHarness: grid_area with span" {
-  let harness = VNodeTestHarness::new(width=40, height=10)
+  let harness = @testing.VNodeTestHarness::new(width=40, height=10)
   let node = @vnode.grid(
     areas=[
       "header header header", "nav content content", "footer footer footer",
@@ -71,7 +71,7 @@ test "VNodeTestHarness: grid_area with span" {
 
 ///|
 test "VNodeTestHarness: find_by_id" {
-  let harness = VNodeTestHarness::new(width=30, height=5)
+  let harness = @testing.VNodeTestHarness::new(width=30, height=5)
   let node = @vnode.column(id="container", [@vnode.text("Content")])
   let _ = harness.render(node)
   let result = harness.find_by_id("container")
@@ -80,7 +80,7 @@ test "VNodeTestHarness: find_by_id" {
 
 ///|
 test "VNodeTestHarness: frame count" {
-  let harness = VNodeTestHarness::new()
+  let harness = @testing.VNodeTestHarness::new()
   assert_eq(harness.frame_count(), 0)
   let _ = harness.render(@vnode.text("A"))
   assert_eq(harness.frame_count(), 1)

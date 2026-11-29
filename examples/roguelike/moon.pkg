@@ -2,11 +2,8 @@ import {
   "mizchi/tui",
   "mizchi/tui/vnode",
   "mizchi/signals",
-  "moonbitlang/async",
 }
 
 supported_targets = "js"
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")

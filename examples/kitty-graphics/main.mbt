@@ -4,31 +4,31 @@
 let esc : String = "\u001b"
 
 ///|
-let status_rows : Int = 3
+let status_rows : Int32 = 3
 
 ///|
-let rect_count : Int = 48
+let rect_count : Int32 = 48
 
 ///|
-let image_sprite_count : Int = 3
+let image_sprite_count : Int32 = 3
 
 ///|
-let pattern_asset_count : Int = 3
+let pattern_asset_count : Int32 = 3
 
 ///|
-let rect_move_stride : Int = 3
+let rect_move_stride : Int32 = 3
 
 ///|
-let image_move_stride : Int = 2
+let image_move_stride : Int32 = 2
 
 ///|
-let image_crop_w : Int = 160
+let image_crop_w : Int32 = 160
 
 ///|
-let image_crop_h : Int = 120
+let image_crop_h : Int32 = 120
 
 ///|
-fn cursor_to(row : Int, col : Int) -> String {
+fn cursor_to(row : Int32, col : Int32) -> String {
   "\{esc}[\{row};\{col}H"
 }
 
@@ -54,25 +54,25 @@ fn show_cursor() -> String {
 
 ///|
 struct ImageAssetEntry {
-  id : Int
+  id : Int32
   asset : @image.ImageAsset
 }
 
 ///|
 struct DemoState {
   mut auto : Bool
-  target_fps : Int
-  mut tick : Int
-  mut scroll_count : Int
+  target_fps : Int32
+  mut tick : Int32
+  mut scroll_count : Int32
   rects : Array[RectSprite]
   images : Array[ImageSprite]
-  mut last_dirty_rects : Int
-  mut last_dirty_images : Int
-  mut last_dirty_total : Int
+  mut last_dirty_rects : Int32
+  mut last_dirty_images : Int32
+  mut last_dirty_total : Int32
 }
 
 ///|
-fn clamp(value : Int, min_value : Int, max_value : Int) -> Int {
+fn clamp(value : Int32, min_value : Int32, max_value : Int32) -> Int32 {
   if value < min_value {
     min_value
   } else if value > max_value {
@@ -105,14 +105,14 @@ fn render_status(state : DemoState) -> String {
 }
 
 ///|
-fn scroll_line(state : DemoState, height : Int) -> String {
+fn scroll_line(state : DemoState, height : Int32) -> String {
   state.scroll_count = state.scroll_count + 1
   let line = "scroll \{state.scroll_count}"
   cursor_to(height, 1) + clear_line() + line + "\n"
 }
 
 ///|
-fn parse_env_int(name : String) -> Int? {
+fn parse_env_int(name : String) -> Int32? {
   match @env.get_env_var(name) {
     Some(text) =>
       try @string.parse_int(text) catch {
@@ -125,7 +125,7 @@ fn parse_env_int(name : String) -> Int? {
 }
 
 ///|
-fn load_custom_asset(base_id : Int) -> ImageAssetEntry? {
+fn load_custom_asset(base_id : Int32) -> ImageAssetEntry? {
   match @env.get_env_var("KITTY_IMAGE_PATH") {
     Some(path) =>
       if path.length() == 0 {
@@ -139,7 +139,8 @@ fn load_custom_asset(base_id : Int) -> ImageAssetEntry? {
                   None
                 } else {
                   match @image.read_png_asset(path, width, height) {
-                    Some(asset) => Some(ImageAssetEntry::{ id: base_id, asset })
+                    Some(asset) =>
+                      Some(ImageAssetEntry::{ id: base_id, asset, })
                     None => None
                   }
                 }
@@ -154,8 +155,8 @@ fn load_custom_asset(base_id : Int) -> ImageAssetEntry? {
 
 ///|
 fn build_rect_assets(
-  base_id : Int,
-  palette : Array[(Int, Int, Int)],
+  base_id : Int32,
+  palette : Array[(Int32, Int32, Int32)],
 ) -> Array[ImageAssetEntry] {
   let total = if palette.length() <= 0 { 0 } else { palette.length() }
   let out : Array[ImageAssetEntry] = []
@@ -163,32 +164,32 @@ fn build_rect_assets(
     let (r, g, b) = palette[i]
     let bytes = solid_rgb(1, 1, r, g, b)
     let asset = @image.image_asset_rgb(1, 1, bytes)
-    out.push(ImageAssetEntry::{ id: base_id + i, asset })
+    out.push(ImageAssetEntry::{ id: base_id + i, asset, })
   }
   out
 }
 
 ///|
 fn build_pattern_assets(
-  base_id : Int,
-  count : Int,
-  size : Int,
+  base_id : Int32,
+  count : Int32,
+  size : Int32,
 ) -> Array[ImageAssetEntry] {
   let total = if count <= 0 { 0 } else { count }
   let out : Array[ImageAssetEntry] = []
   for i in 0..<total {
     let bytes = pattern_rgb(size, size, i + 1)
     let asset = @image.image_asset_rgb(size, size, bytes)
-    out.push(ImageAssetEntry::{ id: base_id + i, asset })
+    out.push(ImageAssetEntry::{ id: base_id + i, asset, })
   }
   out
 }
 
 ///|
 fn build_image_assets(
-  base_id : Int,
-  pattern_count : Int,
-  pattern_size : Int,
+  base_id : Int32,
+  pattern_count : Int32,
+  pattern_size : Int32,
 ) -> Array[ImageAssetEntry] {
   let out : Array[ImageAssetEntry] = []
   let mut next_id = base_id
@@ -207,8 +208,8 @@ fn build_image_assets(
 }
 
 ///|
-fn asset_ids(entries : Array[ImageAssetEntry]) -> Array[Int] {
-  let out : Array[Int] = []
+fn asset_ids(entries : Array[ImageAssetEntry]) -> Array[Int32] {
+  let out : Array[Int32] = []
   for entry in entries {
     out.push(entry.id)
   }
@@ -240,12 +241,12 @@ fn transmit_assets(entries : Array[ImageAssetEntry]) -> String {
 
 ///|
 fn build_rects(
-  count : Int,
-  cols : Int,
-  rows : Int,
-  color_ids : Array[Int],
-  placement_base : Int,
-  move_stride : Int,
+  count : Int32,
+  cols : Int32,
+  rows : Int32,
+  color_ids : Array[Int32],
+  placement_base : Int32,
+  move_stride : Int32,
 ) -> Array[RectSprite] {
   let total = if count <= 0 { 0 } else { count }
   let safe_cols = if cols <= 0 { 1 } else { cols }
@@ -286,8 +287,8 @@ fn build_rects(
 ///|
 fn build_image_crop(
   asset : @image.ImageAsset,
-  crop_w : Int,
-  crop_h : Int,
+  crop_w : Int32,
+  crop_h : Int32,
 ) -> @image.ImageRect? {
   let w = asset.width
   let h = asset.height
@@ -306,16 +307,16 @@ fn build_image_crop(
 
 ///|
 fn build_images(
-  count : Int,
-  cols : Int,
-  rows : Int,
+  count : Int32,
+  cols : Int32,
+  rows : Int32,
   assets : Array[ImageAssetEntry],
-  placement_base : Int,
-  image_cols : Int,
-  image_rows : Int,
-  crop_w : Int,
-  crop_h : Int,
-  move_stride : Int,
+  placement_base : Int32,
+  image_cols : Int32,
+  image_rows : Int32,
+  crop_w : Int32,
+  crop_h : Int32,
+  move_stride : Int32,
 ) -> Array[ImageSprite] {
   let total = if count <= 0 { 0 } else { count }
   let asset_total = assets.length()
@@ -359,11 +360,11 @@ fn build_images(
 
 ///|
 fn to_crop_rect(rect : @image.ImageRect) -> CropRect {
-  CropRect::{ x: rect.x, y: rect.y, w: rect.w, h: rect.h }
+  CropRect::{ x: rect.x, y: rect.y, w: rect.w, h: rect.h, }
 }
 
 ///|
-fn place_rect(rect : RectSprite, row : Int, col : Int) -> String {
+fn place_rect(rect : RectSprite, row : Int32, col : Int32) -> String {
   let sb = StringBuilder()
   sb.write_string(cursor_to(row + rect.y, col + rect.x))
   sb.write_string(
@@ -378,7 +379,7 @@ fn place_rect(rect : RectSprite, row : Int, col : Int) -> String {
 }
 
 ///|
-fn place_image(image : ImageSprite, row : Int, col : Int) -> String {
+fn place_image(image : ImageSprite, row : Int32, col : Int32) -> String {
   let head = cursor_to(row + image.y, col + image.x)
   match image.crop {
     Some(rect) => {
@@ -412,7 +413,7 @@ fn place_image(image : ImageSprite, row : Int, col : Int) -> String {
 }
 
 ///|
-fn render_rects(rects : Array[RectSprite], row : Int, col : Int) -> String {
+fn render_rects(rects : Array[RectSprite], row : Int32, col : Int32) -> String {
   let sb = StringBuilder()
   for rect in rects {
     sb.write_string(place_rect(rect, row, col))
@@ -421,7 +422,11 @@ fn render_rects(rects : Array[RectSprite], row : Int, col : Int) -> String {
 }
 
 ///|
-fn render_images(images : Array[ImageSprite], row : Int, col : Int) -> String {
+fn render_images(
+  images : Array[ImageSprite],
+  row : Int32,
+  col : Int32,
+) -> String {
   let sb = StringBuilder()
   for image in images {
     sb.write_string(place_image(image, row, col))
@@ -430,7 +435,7 @@ fn render_images(images : Array[ImageSprite], row : Int, col : Int) -> String {
 }
 
 ///|
-fn render_scene(state : DemoState, row~ : Int, col~ : Int) -> String {
+fn render_scene(state : DemoState, row~ : Int32, col~ : Int32) -> String {
   let sb = StringBuilder()
   sb.write_string(render_rects(state.rects, row, col))
   sb.write_string(render_images(state.images, row, col))
@@ -440,10 +445,10 @@ fn render_scene(state : DemoState, row~ : Int, col~ : Int) -> String {
 ///|
 fn step_scene(
   state : DemoState,
-  cols : Int,
-  rows : Int,
-  row : Int,
-  col : Int,
+  cols : Int32,
+  rows : Int32,
+  row : Int32,
+  col : Int32,
 ) -> String {
   let sb = StringBuilder()
   let mut dirty_rects = 0
@@ -480,7 +485,7 @@ async fn main {
   let draw_rows = if height > status_rows { height - status_rows } else { 1 }
   let draw_row = status_rows + 1
   let draw_col = 1
-  let rect_palette : Array[(Int, Int, Int)] = [
+  let rect_palette : Array[(Int32, Int32, Int32)] = [
     (239, 71, 111),
     (255, 209, 102),
     (6, 214, 160),
@@ -522,7 +527,7 @@ async fn main {
   @tui.print_raw(render_status(state))
   let fps = if state.target_fps <= 0 { 30 } else { state.target_fps }
   let ticker_interval_ms = 1000 / fps
-  let mut ticker_id : Int? = None
+  let mut ticker_id : Int32? = None
   let mut running = true
   while running {
     let key = @tui.read_key()

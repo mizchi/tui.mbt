@@ -1,7 +1,7 @@
 ///|
 /// Tests for focus management
 test "FocusContext basic registration" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("btn1", 0)
   ctx.register("btn2", 1)
   ctx.register("btn3", 0)
@@ -10,7 +10,7 @@ test "FocusContext basic registration" {
 
 ///|
 test "FocusContext ignores negative tab_index" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("focusable", 0)
   ctx.register("not-focusable", -1)
   inspect(ctx.count(), content="1")
@@ -18,7 +18,7 @@ test "FocusContext ignores negative tab_index" {
 
 ///|
 test "FocusContext focus_next cycles through elements" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("first", 0)
   ctx.register("second", 1)
   ctx.register("third", 2)
@@ -34,7 +34,7 @@ test "FocusContext focus_next cycles through elements" {
 
 ///|
 test "FocusContext focus_prev cycles backwards" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("first", 0)
   ctx.register("second", 1)
   ctx.register("third", 2)
@@ -48,7 +48,7 @@ test "FocusContext focus_prev cycles backwards" {
 
 ///|
 test "FocusContext sorts by tab_index" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   // Register in wrong order
   ctx.register("should-be-last", 2)
   ctx.register("should-be-first", 0)
@@ -61,7 +61,7 @@ test "FocusContext sorts by tab_index" {
 
 ///|
 test "FocusContext focus_by_id" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("btn1", 0)
   ctx.register("btn2", 1)
   ctx.register("btn3", 2)
@@ -74,14 +74,14 @@ test "FocusContext focus_by_id" {
 
 ///|
 test "FocusContext focus_by_id returns false for unknown id" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("btn1", 0)
   inspect(ctx.focus_by_id("unknown"), content="false")
 }
 
 ///|
 test "FocusContext focusable_ids returns sorted ids" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("c", 2)
   ctx.register("a", 0)
   ctx.register("b", 1)
@@ -90,7 +90,7 @@ test "FocusContext focusable_ids returns sorted ids" {
 
 ///|
 test "FocusContext is_focusable" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("btn1", 0)
   inspect(ctx.is_focusable("btn1"), content="true")
   inspect(ctx.is_focusable("unknown"), content="false")
@@ -98,7 +98,7 @@ test "FocusContext is_focusable" {
 
 ///|
 test "FocusContext empty returns None" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   debug_inspect(ctx.focus_next(), content="None")
   debug_inspect(ctx.focus_prev(), content="None")
   debug_inspect(ctx.current_focus(), content="None")
@@ -106,7 +106,7 @@ test "FocusContext empty returns None" {
 
 ///|
 test "FocusContext clear resets state" {
-  let ctx = FocusContext::new()
+  let ctx = @vnode.FocusContext::new()
   ctx.register("btn1", 0)
   ctx.register("btn2", 1)
   let _ = ctx.focus_next()

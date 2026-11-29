@@ -1,14 +1,12 @@
 import {
-  "mizchi/tui/vnode" @vnode,
-  "mizchi/tui/core" @core,
-  "mizchi/tui/testing" @testing,
-  "mizchi/tui/io" @io,
-  "mizchi/tui/events" @events,
-  "moonbitlang/core/string" @string,
+  "mizchi/tui/vnode",
+  "mizchi/tui/core",
+  "mizchi/tui/testing",
+  "mizchi/tui/io",
+  "mizchi/tui/events",
+  "moonbitlang/core/string",
 }
 
 supported_targets = "js"
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")

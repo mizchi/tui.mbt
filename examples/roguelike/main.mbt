@@ -9,32 +9,32 @@ enum Tile {
 
 ///|
 struct Pos {
-  x : Int
-  y : Int
+  x : Int32
+  y : Int32
 }
 
 ///|
 struct GameState {
-  map_width : Int
-  map_height : Int
+  map_width : Int32
+  map_height : Int32
   tiles : Array[Array[Tile]]
   player : Pos
   enemies : Array[Pos]
   items : Array[Item]
   inventory : Array[ItemKind]
   stairs : Pos
-  hp : Int
-  turn : Int
+  hp : Int32
+  turn : Int32
   log : Array[String]
   explored : Array[Array[Bool]]
   game_over : Bool
   win : Bool
-  seed : Int
+  seed : Int32
 }
 
 ///|
 enum PlayerAction {
-  Move(Int, Int)
+  Move(Int32, Int32)
   Wait
   UsePotion
 }
@@ -58,7 +58,7 @@ struct Item {
 }
 
 ///|
-fn max_int(a : Int, b : Int) -> Int {
+fn max_int(a : Int32, b : Int32) -> Int32 {
   if a > b {
     a
   } else {
@@ -71,8 +71,8 @@ fn rebuild_state(
   state : GameState,
   player : Pos,
   enemies : Array[Pos],
-  hp : Int,
-  turn : Int,
+  hp : Int32,
+  turn : Int32,
   log : Array[String],
   explored : Array[Array[Bool]],
   items : Array[Item],
@@ -80,7 +80,7 @@ fn rebuild_state(
   stairs : Pos,
   game_over : Bool,
   win : Bool,
-  seed : Int,
+  seed : Int32,
 ) -> GameState {
   GameState::{
     map_width: state.map_width,
@@ -102,7 +102,7 @@ fn rebuild_state(
 }
 
 ///|
-fn next_seed(seed : Int) -> Int {
+fn next_seed(seed : Int32) -> Int32 {
   let next = (seed * 1103515245 + 12345) % 2147483647
   if next < 0 {
     -next
@@ -112,7 +112,7 @@ fn next_seed(seed : Int) -> Int {
 }
 
 ///|
-fn rand_range(seed : Int, max : Int) -> (Int, Int) {
+fn rand_range(seed : Int32, max : Int32) -> (Int32, Int32) {
   if max <= 0 {
     (0, seed)
   } else {
@@ -130,7 +130,11 @@ fn is_floor(tile : Tile) -> Bool {
 }
 
 ///|
-fn make_map(width : Int, height : Int, seed : Int) -> (Array[Array[Tile]], Int) {
+fn make_map(
+  width : Int32,
+  height : Int32,
+  seed : Int32,
+) -> (Array[Array[Tile]], Int32) {
   let tiles = Array()
   let mut s = seed
   for y in 0..<height {
@@ -163,7 +167,7 @@ fn pos_eq(a : Pos, b : Pos) -> Bool {
 }
 
 ///|
-fn pos_taken(list : Array[Pos], x : Int, y : Int) -> Bool {
+fn pos_taken(list : Array[Pos], x : Int32, y : Int32) -> Bool {
   for i in 0..<list.length() {
     let p = list[i]
     if p.x == x && p.y == y {
@@ -174,7 +178,7 @@ fn pos_taken(list : Array[Pos], x : Int, y : Int) -> Bool {
 }
 
 ///|
-fn item_index_at(items : Array[Item], x : Int, y : Int) -> Int? {
+fn item_index_at(items : Array[Item], x : Int32, y : Int32) -> Int32? {
   for i in 0..<items.length() {
     let item = items[i]
     if item.pos.x == x && item.pos.y == y {
@@ -209,7 +213,7 @@ fn item_name(kind : ItemKind) -> String {
 }
 
 ///|
-fn count_item(inventory : Array[ItemKind], kind : ItemKind) -> Int {
+fn count_item(inventory : Array[ItemKind], kind : ItemKind) -> Int32 {
   let mut count = 0
   for i in 0..<inventory.length() {
     match kind {
@@ -266,12 +270,12 @@ fn remove_item(
 ///|
 
 ///|
-fn in_bounds(state : GameState, x : Int, y : Int) -> Bool {
+fn in_bounds(state : GameState, x : Int32, y : Int32) -> Bool {
   x >= 0 && y >= 0 && x < state.map_width && y < state.map_height
 }
 
 ///|
-fn is_blocking(state : GameState, x : Int, y : Int) -> Bool {
+fn is_blocking(state : GameState, x : Int32, y : Int32) -> Bool {
   match state.tiles[y][x] {
     Wall => true
     Floor => false
@@ -279,7 +283,7 @@ fn is_blocking(state : GameState, x : Int, y : Int) -> Bool {
 }
 
 ///|
-fn blocks_light(state : GameState, x : Int, y : Int) -> Bool {
+fn blocks_light(state : GameState, x : Int32, y : Int32) -> Bool {
   if !in_bounds(state, x, y) {
     true
   } else {
@@ -291,16 +295,16 @@ fn blocks_light(state : GameState, x : Int, y : Int) -> Bool {
 fn cast_light(
   state : GameState,
   grid : Array[Array[Bool]],
-  cx : Int,
-  cy : Int,
-  row : Int,
+  cx : Int32,
+  cy : Int32,
+  row : Int32,
   start : Double,
   end : Double,
-  radius : Int,
-  xx : Int,
-  xy : Int,
-  yx : Int,
-  yy : Int,
+  radius : Int32,
+  xx : Int32,
+  xy : Int32,
+  yx : Int32,
+  yy : Int32,
 ) -> Unit {
   if start < end {
     return
@@ -366,8 +370,8 @@ fn cast_light(
 
 ///|
 fn make_bool_grid(
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   value : Bool,
 ) -> Array[Array[Bool]] {
   let grid = Array()
@@ -382,7 +386,7 @@ fn make_bool_grid(
 }
 
 ///|
-fn compute_visibility(state : GameState, radius : Int) -> Array[Array[Bool]] {
+fn compute_visibility(state : GameState, radius : Int32) -> Array[Array[Bool]] {
   let px = state.player.x
   let py = state.player.y
   let grid = make_bool_grid(state.map_width, state.map_height, false)
@@ -425,7 +429,7 @@ fn merge_explored(
 }
 
 ///|
-fn apply_visibility(state : GameState, radius : Int) -> GameState {
+fn apply_visibility(state : GameState, radius : Int32) -> GameState {
   let visible = compute_visibility(state, radius)
   let explored = merge_explored(state.explored, visible)
   rebuild_state(
@@ -446,7 +450,7 @@ fn apply_visibility(state : GameState, radius : Int) -> GameState {
 }
 
 ///|
-fn find_random_floor(tiles : Array[Array[Tile]], seed : Int) -> (Pos, Int) {
+fn find_random_floor(tiles : Array[Array[Tile]], seed : Int32) -> (Pos, Int32) {
   let height = tiles.length()
   let width = if height == 0 { 0 } else { tiles[0].length() }
   let mut s = seed
@@ -460,19 +464,19 @@ fn find_random_floor(tiles : Array[Array[Tile]], seed : Int) -> (Pos, Int) {
     x = rx + 1
     y = ry + 1
     if is_floor(tiles[y][x]) {
-      return (Pos::{ x, y }, s)
+      return (Pos::{ x, y, }, s)
     }
     tries = tries + 1
   }
-  (Pos::{ x, y }, s)
+  (Pos::{ x, y, }, s)
 }
 
 ///|
 fn find_random_floor_avoiding(
   tiles : Array[Array[Tile]],
-  seed : Int,
+  seed : Int32,
   avoid : Array[Pos],
-) -> (Pos, Int) {
+) -> (Pos, Int32) {
   let height = tiles.length()
   let width = if height == 0 { 0 } else { tiles[0].length() }
   let mut s = seed
@@ -486,11 +490,11 @@ fn find_random_floor_avoiding(
     x = rx + 1
     y = ry + 1
     if is_floor(tiles[y][x]) && !pos_taken(avoid, x, y) {
-      return (Pos::{ x, y }, s)
+      return (Pos::{ x, y, }, s)
     }
     tries = tries + 1
   }
-  (Pos::{ x, y }, s)
+  (Pos::{ x, y, }, s)
 }
 
 ///|
@@ -499,7 +503,6 @@ fn push_log(log : Array[String], msg : String) -> Array[String] {
   next.push(msg)
   if next.length() > 6 {
     let _ = next.remove(0)
-
   }
   next
 }
@@ -507,10 +510,10 @@ fn push_log(log : Array[String], msg : String) -> Array[String] {
 ///|
 fn spawn_enemies(
   tiles : Array[Array[Tile]],
-  seed : Int,
-  count : Int,
+  seed : Int32,
+  count : Int32,
   player : Pos,
-) -> (Array[Pos], Int) {
+) -> (Array[Pos], Int32) {
   let enemies = Array()
   let mut s = seed
   let mut i = 0
@@ -528,11 +531,11 @@ fn spawn_enemies(
 ///|
 fn spawn_items(
   tiles : Array[Array[Tile]],
-  seed : Int,
+  seed : Int32,
   player : Pos,
   enemies : Array[Pos],
   stairs : Pos,
-) -> (Array[Item], Int) {
+) -> (Array[Item], Int32) {
   let items = Array()
   let mut s = seed
   let avoid0 = enemies.copy()
@@ -540,14 +543,14 @@ fn spawn_items(
   avoid0.push(stairs)
   let (relic_pos, s1) = find_random_floor_avoiding(tiles, s, avoid0)
   s = s1
-  items.push(Item::{ pos: relic_pos, kind: Relic })
+  items.push(Item::{ pos: relic_pos, kind: Relic, })
   let avoid = avoid0.copy()
   avoid.push(relic_pos)
   let mut i = 0
   while i < 3 {
     let (pos, s2) = find_random_floor_avoiding(tiles, s, avoid)
     s = s2
-    items.push(Item::{ pos, kind: Potion })
+    items.push(Item::{ pos, kind: Potion, })
     avoid.push(pos)
     i = i + 1
   }
@@ -555,7 +558,7 @@ fn spawn_items(
 }
 
 ///|
-fn calc_map_width(width : Int, panel_width : Int) -> Int {
+fn calc_map_width(width : Int32, panel_width : Int32) -> Int32 {
   let base = if width > panel_width + 6 {
     width - panel_width - 6
   } else {
@@ -565,12 +568,12 @@ fn calc_map_width(width : Int, panel_width : Int) -> Int {
 }
 
 ///|
-fn calc_map_height(height : Int) -> Int {
+fn calc_map_height(height : Int32) -> Int32 {
   max_int(8, height - 8)
 }
 
 ///|
-fn init_game(width : Int, height : Int, seed : Int) -> GameState {
+fn init_game(width : Int32, height : Int32, seed : Int32) -> GameState {
   let panel_width = 24
   let map_width = calc_map_width(width, panel_width)
   let map_height = calc_map_height(height)
@@ -605,7 +608,7 @@ fn init_game(width : Int, height : Int, seed : Int) -> GameState {
 }
 
 ///|
-fn is_walkable(state : GameState, x : Int, y : Int) -> Bool {
+fn is_walkable(state : GameState, x : Int32, y : Int32) -> Bool {
   if x < 0 || y < 0 || x >= state.map_width || y >= state.map_height {
     false
   } else {
@@ -614,7 +617,7 @@ fn is_walkable(state : GameState, x : Int, y : Int) -> Bool {
 }
 
 ///|
-fn enemy_index_at(enemies : Array[Pos], x : Int, y : Int) -> Int? {
+fn enemy_index_at(enemies : Array[Pos], x : Int32, y : Int32) -> Int32? {
   for i in 0..<enemies.length() {
     let p = enemies[i]
     if p.x == x && p.y == y {
@@ -625,7 +628,11 @@ fn enemy_index_at(enemies : Array[Pos], x : Int, y : Int) -> Int? {
 }
 
 ///|
-fn try_player_move(state : GameState, dx : Int, dy : Int) -> (GameState, Bool) {
+fn try_player_move(
+  state : GameState,
+  dx : Int32,
+  dy : Int32,
+) -> (GameState, Bool) {
   let nx = state.player.x + dx
   let ny = state.player.y + dy
   if !is_walkable(state, nx, ny) {
@@ -656,7 +663,7 @@ fn try_player_move(state : GameState, dx : Int, dy : Int) -> (GameState, Bool) {
         )
       }
       None => {
-        let next_player = Pos::{ x: nx, y: ny }
+        let next_player = Pos::{ x: nx, y: ny, }
         let mut log = state.log
         let items = state.items.copy()
         let inventory = state.inventory.copy()
@@ -728,7 +735,7 @@ fn advance_enemies(state : GameState) -> GameState {
       log = push_log(log, "Goblin hits you!")
       enemies.push(enemy)
     } else if is_walkable(state, nx, ny) && !pos_taken(enemies, nx, ny) {
-      enemies.push(Pos::{ x: nx, y: ny })
+      enemies.push(Pos::{ x: nx, y: ny, })
     } else {
       enemies.push(enemy)
     }
@@ -889,7 +896,7 @@ fn render_map_nodes(state : GameState) -> Array[TuiNode] {
                   color = item_color(item.kind)
                 }
                 None =>
-                  if pos_eq(state.stairs, Pos::{ x, y }) {
+                  if pos_eq(state.stairs, Pos::{ x, y, }) {
                     ch = '>'
                     color = "cyan"
                   } else {
@@ -927,7 +934,7 @@ fn render_map_nodes(state : GameState) -> Array[TuiNode] {
 }
 
 ///|
-fn render_game_ui(width : Int, height : Int, state : GameState) -> TuiNode {
+fn render_game_ui(width : Int32, height : Int32, state : GameState) -> TuiNode {
   if width < 50 || height < 18 {
     return view(
       width=width.to_double(),
@@ -1080,11 +1087,7 @@ async fn main {
   let seed = width * 97 + height * 13
   let init_state = init_game(width, height, seed)
   let state = @signals.signal(init_state)
-  let (app, cleanup) = @vnode.init_vnode_terminal(
-    width,
-    height,
-    @tui.print_raw,
-  )
+  let (app, cleanup) = @vnode.init_vnode_terminal(width, height, @tui.print_raw)
   fn render_ui() -> TuiNode {
     render_game_ui(width, height, state.get())
   }

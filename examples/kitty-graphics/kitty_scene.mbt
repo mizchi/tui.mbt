@@ -1,73 +1,75 @@
 ///|
+#derive(Debug, Eq)
 pub struct RectSprite {
-  id : Int
-  placement_id : Int
-  x : Int
-  y : Int
-  w : Int
-  h : Int
-  vx : Int
-  vy : Int
-} derive(Debug, Eq)
-
-///|
-pub fn rect_sprite(
-  id : Int,
-  placement_id : Int,
-  x : Int,
-  y : Int,
-  w : Int,
-  h : Int,
-  vx : Int,
-  vy : Int,
-) -> RectSprite {
-  RectSprite::{ id, placement_id, x, y, w, h, vx, vy }
+  id : Int32
+  placement_id : Int32
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  vx : Int32
+  vy : Int32
 }
 
 ///|
+pub fn rect_sprite(
+  id : Int32,
+  placement_id : Int32,
+  x : Int32,
+  y : Int32,
+  w : Int32,
+  h : Int32,
+  vx : Int32,
+  vy : Int32,
+) -> RectSprite {
+  RectSprite::{ id, placement_id, x, y, w, h, vx, vy, }
+}
+
+///|
+#derive(Debug, Eq)
 pub struct ImageSprite {
-  id : Int
-  placement_id : Int
-  x : Int
-  y : Int
-  cols : Int
-  rows : Int
+  id : Int32
+  placement_id : Int32
+  x : Int32
+  y : Int32
+  cols : Int32
+  rows : Int32
   crop : @image.ImageRect?
-  vx : Int
-  vy : Int
-} derive(Debug, Eq)
+  vx : Int32
+  vy : Int32
+}
 
 ///|
 pub fn image_sprite(
-  id : Int,
-  placement_id : Int,
-  x : Int,
-  y : Int,
-  cols : Int,
-  rows : Int,
-  vx : Int,
-  vy : Int,
+  id : Int32,
+  placement_id : Int32,
+  x : Int32,
+  y : Int32,
+  cols : Int32,
+  rows : Int32,
+  vx : Int32,
+  vy : Int32,
 ) -> ImageSprite {
-  ImageSprite::{ id, placement_id, x, y, cols, rows, crop: None, vx, vy }
+  ImageSprite::{ id, placement_id, x, y, cols, rows, crop: None, vx, vy, }
 }
 
 ///|
 pub fn image_sprite_with_crop(
-  id : Int,
-  placement_id : Int,
-  x : Int,
-  y : Int,
-  cols : Int,
-  rows : Int,
+  id : Int32,
+  placement_id : Int32,
+  x : Int32,
+  y : Int32,
+  cols : Int32,
+  rows : Int32,
   crop : @image.ImageRect,
-  vx : Int,
-  vy : Int,
+  vx : Int32,
+  vy : Int32,
 ) -> ImageSprite {
-  ImageSprite::{ id, placement_id, x, y, cols, rows, crop: Some(crop), vx, vy }
+  ImageSprite::{ id, placement_id, x, y, cols, rows, crop: Some(crop), vx, vy, }
 }
 
 ///|
-fn clamp_range(value : Int, min_value : Int, max_value : Int) -> Int {
+fn clamp_range(value : Int32, min_value : Int32, max_value : Int32) -> Int32 {
   if value < min_value {
     min_value
   } else if value > max_value {
@@ -78,7 +80,7 @@ fn clamp_range(value : Int, min_value : Int, max_value : Int) -> Int {
 }
 
 ///|
-fn max_pos(total : Int, size : Int) -> Int {
+fn max_pos(total : Int32, size : Int32) -> Int32 {
   let total_clamped = if total <= 0 { 0 } else { total }
   let size_clamped = if size <= 0 { 1 } else { size }
   if total_clamped <= size_clamped {
@@ -91,8 +93,8 @@ fn max_pos(total : Int, size : Int) -> Int {
 ///|
 pub fn step_rect(
   rect : RectSprite,
-  max_cols : Int,
-  max_rows : Int,
+  max_cols : Int32,
+  max_rows : Int32,
 ) -> RectSprite {
   let max_x = max_pos(max_cols, rect.w)
   let max_y = max_pos(max_rows, rect.h)
@@ -113,8 +115,8 @@ pub fn step_rect(
 ///|
 pub fn step_image(
   image : ImageSprite,
-  max_cols : Int,
-  max_rows : Int,
+  max_cols : Int32,
+  max_rows : Int32,
 ) -> ImageSprite {
   let max_x = max_pos(max_cols, image.cols)
   let max_y = max_pos(max_rows, image.rows)

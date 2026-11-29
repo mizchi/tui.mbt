@@ -1,23 +1,23 @@
 ///|
 pub(all) struct Color {
-  r : Int
-  g : Int
-  b : Int
+  r : Int32
+  g : Int32
+  b : Int32
 }
 
 ///|
-pub fn Color::rgb(r : Int, g : Int, b : Int) -> Color {
-  { r, g, b }
+pub fn Color::rgb(r : Int32, g : Int32, b : Int32) -> Color {
+  { r, g, b, }
 }
 
 ///|
-let sixel_bit_masks : Array[Int] = [1, 2, 4, 8, 16, 32]
+let sixel_bit_masks : Array[Int32] = [1, 2, 4, 8, 16, 32]
 
 ///|
 fn write_sixel_repeat_or_char(
   buf : StringBuilder,
   ch : Char,
-  repeat_count : Int,
+  repeat_count : Int32,
 ) -> Unit {
   if repeat_count >= 4 {
     buf.write_string("!")
@@ -33,9 +33,9 @@ fn write_sixel_repeat_or_char(
 ///|
 fn write_sixel_row(
   buf : StringBuilder,
-  band_rows : Array[Int],
-  row_base : Int,
-  width : Int,
+  band_rows : Array[Int32],
+  row_base : Int32,
+  width : Int32,
   compress : Bool,
 ) -> Unit {
   if width <= 0 {
@@ -63,7 +63,7 @@ fn write_sixel_row(
 }
 
 ///|
-fn color_percent_string(value : Int) -> String {
+fn color_percent_string(value : Int32) -> String {
   (value * 100 / 255).to_string()
 }
 
@@ -84,7 +84,7 @@ fn build_sixel_palette_definition(colors : Array[Color]) -> String {
 }
 
 ///|
-fn build_sixel_color_headers(count : Int) -> Array[String] {
+fn build_sixel_color_headers(count : Int32) -> Array[String] {
   let headers : Array[String] = []
   for i = 0; i < count; i = i + 1 {
     headers.push("#" + i.to_string())
@@ -94,12 +94,12 @@ fn build_sixel_color_headers(count : Int) -> Array[String] {
 
 ///|
 pub fn encode_indexed_pixels_to_sixel(
-  width : Int,
-  height : Int,
-  pixels : Array[Int],
+  width : Int32,
+  height : Int32,
+  pixels : Array[Int32],
   colors : Array[Color],
-  include_all_colors? : Bool = false,
-  compress? : Bool = true,
+  include_all_colors~ : Bool = false,
+  compress~ : Bool = true,
 ) -> String {
   let buf = StringBuilder()
   let palette_len = colors.length()

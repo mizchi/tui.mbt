@@ -1,7 +1,7 @@
 ///|
 test "CJK characters render correctly without spaces" {
-  let buf = CharBuffer::new(20, 1)
-  let style : TextStyle = {
+  let buf = @render.CharBuffer::new(20, 1)
+  let style : @render.TextStyle = {
     fg: @core.Color::white(),
     bg: @core.Color::transparent(),
     bold: false,
@@ -37,14 +37,14 @@ test "CJK characters render correctly without spaces" {
 
 ///|
 test "CJK with background fill before text (simulates render_layout)" {
-  let buf = CharBuffer::new(20, 1)
+  let buf = @render.CharBuffer::new(20, 1)
   let bg = @core.Color::rgb(30, 30, 50)
 
   // Step 1: Fill background first (like render_layout does)
   buf.fill_bg(0, 0, 20, 1, bg)
 
   // Step 2: Write Japanese text (like render_layout does after fill_bg)
-  let style : TextStyle = {
+  let style : @render.TextStyle = {
     fg: @core.Color::white(),
     bg: @core.Color::transparent(), // transparent, so uses existing bg
     bold: false,
@@ -68,7 +68,7 @@ test "CJK with background fill before text (simulates render_layout)" {
 
 ///|
 test "CJK with parent fill_bg then child fill_bg (nested layout simulation)" {
-  let buf = CharBuffer::new(20, 3)
+  let buf = @render.CharBuffer::new(20, 3)
   let parent_bg = @core.Color::rgb(20, 20, 20)
   let child_bg = @core.Color::rgb(40, 40, 60)
 
@@ -79,7 +79,7 @@ test "CJK with parent fill_bg then child fill_bg (nested layout simulation)" {
   buf.fill_bg(0, 1, 20, 1, child_bg)
 
   // Step 3: Write text to child area
-  let style : TextStyle = {
+  let style : @render.TextStyle = {
     fg: @core.Color::white(),
     bg: @core.Color::transparent(),
     bold: false,
@@ -102,8 +102,8 @@ test "CJK with parent fill_bg then child fill_bg (nested layout simulation)" {
 ///|
 test "CJK diff rendering: ASCII to CJK transition" {
   // Previous buffer had "abc"
-  let prev = CharBuffer::new(20, 1)
-  let style : TextStyle = {
+  let prev = @render.CharBuffer::new(20, 1)
+  let style : @render.TextStyle = {
     fg: @core.Color::white(),
     bg: @core.Color::transparent(),
     bold: false,
@@ -112,7 +112,7 @@ test "CJK diff rendering: ASCII to CJK transition" {
   let _ = prev.write_text_wrapped(0, 0, "abc", style, 20, 1)
 
   // Current buffer has "日本語"
-  let current = CharBuffer::new(20, 1)
+  let current = @render.CharBuffer::new(20, 1)
   let _ = current.write_text_wrapped(0, 0, "日本語", style, 20, 1)
 
   // Generate diff
@@ -127,8 +127,8 @@ test "CJK diff rendering: ASCII to CJK transition" {
 ///|
 test "CJK diff rendering: CJK to ASCII transition" {
   // Previous buffer had "日本語"
-  let prev = CharBuffer::new(20, 1)
-  let style : TextStyle = {
+  let prev = @render.CharBuffer::new(20, 1)
+  let style : @render.TextStyle = {
     fg: @core.Color::white(),
     bg: @core.Color::transparent(),
     bold: false,
@@ -137,7 +137,7 @@ test "CJK diff rendering: CJK to ASCII transition" {
   let _ = prev.write_text_wrapped(0, 0, "日本語", style, 20, 1)
 
   // Current buffer has "abcdef" (need to cover all 6 columns)
-  let current = CharBuffer::new(20, 1)
+  let current = @render.CharBuffer::new(20, 1)
   let _ = current.write_text_wrapped(0, 0, "abcdef", style, 20, 1)
 
   // Generate diff

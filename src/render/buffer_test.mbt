@@ -1,14 +1,14 @@
 ///|
 test "CharBuffer::new creates buffer with correct size" {
-  let buf = CharBuffer::new(10, 5)
+  let buf = @render.CharBuffer::new(10, 5)
   inspect(buf.width, content="10")
   inspect(buf.height, content="5")
 }
 
 ///|
 test "CharBuffer::write_text writes text correctly" {
-  let buf = CharBuffer::new(20, 3)
-  let style = TextStyle::default()
+  let buf = @render.CharBuffer::new(20, 3)
+  let style = @render.TextStyle::default()
   let written = buf.write_text(0, 0, "Hello", style, 20)
   inspect(written, content="5")
   inspect(buf.get_cell(0, 0).char, content="H")

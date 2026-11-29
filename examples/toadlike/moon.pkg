@@ -6,7 +6,6 @@ import {
   "mizchi/tui/headless",
   "mizchi/tui/render",
   "mizchi/signals",
-  "moonbitlang/async",
 }
 
 supported_targets = "js"

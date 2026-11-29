@@ -6,33 +6,34 @@ import {
 }
 
 // Values
-pub fn char_display_width(Char) -> Int
+pub fn char_display_width(Char) -> Int32
 
-pub fn clip_rect(Int, Int, Int, Int, Int, Int) -> Rect?
+pub fn clip_rect(Int32, Int32, Int32, Int32, Int32, Int32) -> Rect?
 
-pub fn plan_box(Int, Int, Int, Int, BoxChars) -> Array[TextWriteCell]
+pub fn plan_box(Int32, Int32, Int32, Int32, BoxChars) -> Array[TextWriteCell]
 
-pub fn plan_buffer_cells(Int, Int, Int) -> Array[CellCoord]
+pub fn plan_buffer_cells(Int32, Int32, Int32) -> Array[CellCoord]
 
-pub fn plan_dirty_cells(Int, Int, Array[Rect], Int) -> Array[CellCoord]
+pub fn plan_dirty_cells(Int32, Int32, Array[Rect], Int32) -> Array[CellCoord]
 
-pub fn plan_hline(Int, Int, Int, Char) -> Array[TextWriteCell]
+pub fn plan_hline(Int32, Int32, Int32, Char) -> Array[TextWriteCell]
 
-pub fn plan_scrollbar(Int, Int, Int, Int, Int, Int, Char, Char) -> Array[ScrollbarCell]
+pub fn plan_scrollbar(Int32, Int32, Int32, Int32, Int32, Int32, Char, Char) -> Array[ScrollbarCell]
 
-pub fn plan_vline(Int, Int, Int, Char) -> Array[TextWriteCell]
+pub fn plan_vline(Int32, Int32, Int32, Char) -> Array[TextWriteCell]
 
-pub fn plan_write_text(Int, Int, String, Int) -> TextWritePlan
+pub fn plan_write_text(Int32, Int32, String, Int32) -> TextWritePlan
 
-pub fn plan_write_text_pre(Int, Int, String, Int, Int) -> TextWritePlan
+pub fn plan_write_text_pre(Int32, Int32, String, Int32, Int32) -> TextWritePlan
 
-pub fn plan_write_text_wrapped(Int, Int, String, Int, Int) -> TextWritePlan
+pub fn plan_write_text_wrapped(Int32, Int32, String, Int32, Int32) -> TextWritePlan
 
-pub fn string_display_width(String) -> Int
+pub fn string_display_width(String) -> Int32
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct BoxChars {
   top_left : Char
   top_right : Char
@@ -40,7 +41,7 @@ pub(all) struct BoxChars {
   bottom_right : Char
   horizontal : Char
   vertical : Char
-} derive(Eq, @debug.Debug)
+}
 pub fn BoxChars::ascii() -> Self
 pub fn BoxChars::double() -> Self
 pub fn BoxChars::equal(Self, Self) -> Bool
@@ -49,31 +50,32 @@ pub fn BoxChars::rounded() -> Self
 pub fn BoxChars::single() -> Self
 pub fn BoxChars::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CellCoord {
-  col : Int
-  row : Int
-} derive(Eq, @debug.Debug)
+  col : Int32
+  row : Int32
+}
 pub fn CellCoord::equal(Self, Self) -> Bool
 pub fn CellCoord::not_equal(Self, Self) -> Bool
 pub fn CellCoord::to_repr(Self) -> @debug.Repr
 
 pub struct CharBuffer {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   cells : Array[CharCell]
 }
 pub fn CharBuffer::clear(Self) -> Unit
 pub fn CharBuffer::clone(Self) -> Self
-pub fn CharBuffer::fill_bg_cover(Self, Int, Int, Int, Int, Color) -> Unit
-pub fn CharBuffer::fill_bg_preserve(Self, Int, Int, Int, Int, Color) -> Unit
-pub fn CharBuffer::fill_rect(Self, Int, Int, Int, Int, CharCell) -> Unit
-pub fn CharBuffer::get_cell(Self, Int, Int) -> CharCell
-pub fn CharBuffer::get_row_text(Self, Int) -> String
-pub fn CharBuffer::new(Int, Int) -> Self
-pub fn CharBuffer::set_cell(Self, Int, Int, CharCell) -> Unit
-pub fn CharBuffer::write_text(Self, Int, Int, String, TextStyle, Int) -> Int
-pub fn CharBuffer::write_text_pre(Self, Int, Int, String, TextStyle, Int, Int) -> Int
-pub fn CharBuffer::write_text_wrapped(Self, Int, Int, String, TextStyle, Int, Int) -> Int
+pub fn CharBuffer::fill_bg_cover(Self, Int32, Int32, Int32, Int32, Color) -> Unit
+pub fn CharBuffer::fill_bg_preserve(Self, Int32, Int32, Int32, Int32, Color) -> Unit
+pub fn CharBuffer::fill_rect(Self, Int32, Int32, Int32, Int32, CharCell) -> Unit
+pub fn CharBuffer::get_cell(Self, Int32, Int32) -> CharCell
+pub fn CharBuffer::get_row_text(Self, Int32) -> String
+pub fn CharBuffer::new(Int32, Int32) -> Self
+pub fn CharBuffer::set_cell(Self, Int32, Int32, CharCell) -> Unit
+pub fn CharBuffer::write_text(Self, Int32, Int32, String, TextStyle, Int32) -> Int32
+pub fn CharBuffer::write_text_pre(Self, Int32, Int32, String, TextStyle, Int32, Int32) -> Int32
+pub fn CharBuffer::write_text_wrapped(Self, Int32, Int32, String, TextStyle, Int32, Int32) -> Int32
 
 pub(all) struct CharCell {
   char : Char
@@ -91,37 +93,39 @@ pub fn CharCell::styled(Char, Color, Color) -> Self
 pub impl Eq for CharCell
 
 pub(all) struct Color {
-  r : Int
-  g : Int
-  b : Int
+  r : Int32
+  g : Int32
+  b : Int32
   a : Double
 }
 pub fn Color::black() -> Self
 pub fn Color::equal(Self, Self) -> Bool
 pub fn Color::is_transparent(Self) -> Bool
 pub fn Color::not_equal(Self, Self) -> Bool
-pub fn Color::rgb(Int, Int, Int) -> Self
-pub fn Color::rgba(Int, Int, Int, Double) -> Self
+pub fn Color::rgb(Int32, Int32, Int32) -> Self
+pub fn Color::rgba(Int32, Int32, Int32, Double) -> Self
 pub fn Color::transparent() -> Self
 pub fn Color::white() -> Self
 pub impl Eq for Color
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Rect {
-  x : Int
-  y : Int
-  w : Int
-  h : Int
-} derive(Eq, @debug.Debug)
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
 pub fn Rect::equal(Self, Self) -> Bool
 pub fn Rect::not_equal(Self, Self) -> Bool
 pub fn Rect::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ScrollbarCell {
-  x : Int
-  y : Int
+  x : Int32
+  y : Int32
   char : Char
   thumb : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn ScrollbarCell::equal(Self, Self) -> Bool
 pub fn ScrollbarCell::not_equal(Self, Self) -> Bool
 pub fn ScrollbarCell::to_repr(Self) -> @debug.Repr
@@ -134,20 +138,22 @@ pub(all) struct TextStyle {
 }
 pub fn TextStyle::default() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TextWriteCell {
-  x : Int
-  y : Int
+  x : Int32
+  y : Int32
   char : Char
-} derive(Eq, @debug.Debug)
+}
 pub fn TextWriteCell::equal(Self, Self) -> Bool
 pub fn TextWriteCell::not_equal(Self, Self) -> Bool
 pub fn TextWriteCell::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TextWritePlan {
-  columns : Int
-  lines : Int
+  columns : Int32
+  lines : Int32
   cells : Array[TextWriteCell]
-} derive(Eq, @debug.Debug)
+}
 pub fn TextWritePlan::equal(Self, Self) -> Bool
 pub fn TextWritePlan::not_equal(Self, Self) -> Bool
 pub fn TextWritePlan::to_repr(Self) -> @debug.Repr
