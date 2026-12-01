@@ -12,17 +12,19 @@ pub fn interpret_key(@events.KeyEvent, TextInputConfig) -> EditAction
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct DisplayState {
   lines : Array[LineInfo]
-  cursor_line : Int
-  cursor_col : Int
-  scroll_offset : Int
+  cursor_line : Int32
+  cursor_col : Int32
+  scroll_offset : Int32
   has_more_above : Bool
   has_more_below : Bool
-  total_lines : Int
-} derive(@debug.Debug)
+  total_lines : Int32
+}
 pub impl Show for DisplayState
 
+#derive(Eq, @debug.Debug)
 pub(all) enum EditAction {
   Insert(String)
   DeleteBackward
@@ -42,38 +44,40 @@ pub(all) enum EditAction {
   ForceQuit
   NewLine
   None
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for EditAction
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LineInfo {
-  start_idx : Int
+  start_idx : Int32
   chars : Array[Char]
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for LineInfo
 
+#derive(@debug.Debug)
 pub(all) struct TextInputConfig {
-  mut width : Int
-  mut height : Int
+  mut width : Int32
+  mut height : Int32
   multiline : Bool
   confirm_on_shift_enter : Bool
   esc_cancels : Bool
-} derive(@debug.Debug)
-pub fn TextInputConfig::new(Int, Int, multiline? : Bool, confirm_on_shift_enter? : Bool, esc_cancels? : Bool) -> Self
+}
+pub fn TextInputConfig::new(Int32, Int32, multiline? : Bool, confirm_on_shift_enter? : Bool, esc_cancels? : Bool) -> Self
 pub impl Show for TextInputConfig
 
 pub(all) struct TextInputController {
   mut buffer : Array[Char]
-  mut cursor_pos : Int
-  mut scroll_offset : Int
+  mut cursor_pos : Int32
+  mut scroll_offset : Int32
   mut config : TextInputConfig
 }
 pub fn TextInputController::apply_action(Self, EditAction) -> Bool
-pub fn TextInputController::get_cursor_pos(Self) -> Int
+pub fn TextInputController::get_cursor_pos(Self) -> Int32
 pub fn TextInputController::get_display_state(Self) -> DisplayState
 pub fn TextInputController::get_text(Self) -> String
 pub fn TextInputController::new(TextInputConfig, String) -> Self
-pub fn TextInputController::resize(Self, Int, Int) -> Unit
-pub fn TextInputController::set_cursor_pos(Self, Int) -> Unit
+pub fn TextInputController::resize(Self, Int32, Int32) -> Unit
+pub fn TextInputController::set_cursor_pos(Self, Int32) -> Unit
 pub fn TextInputController::set_text(Self, String) -> Unit
 
 // Type aliases

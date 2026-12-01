@@ -6,15 +6,16 @@ let kitty_suffix : String = "\u001b\\"
 
 ///|
 /// Crop rectangle in pixels.
+#derive(Debug, Eq)
 pub(all) struct CropRect {
-  x : Int
-  y : Int
-  w : Int
-  h : Int
-} derive(Debug, Eq)
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
 
 ///|
-pub fn kitty_command(params : Array[String], payload? : String = "") -> String {
+pub fn kitty_command(params : Array[String], payload~ : String = "") -> String {
   let head = params.join(",")
   kitty_prefix + head + ";" + payload + kitty_suffix
 }
@@ -22,7 +23,7 @@ pub fn kitty_command(params : Array[String], payload? : String = "") -> String {
 ///|
 pub fn split_payload(
   payload : String,
-  chunk_size? : Int = 4096,
+  chunk_size~ : Int32 = 4096,
 ) -> Array[String] {
   let size = if chunk_size <= 0 { payload.length() } else { chunk_size }
   let len = payload.length()
@@ -42,9 +43,9 @@ pub fn split_payload(
 /// Build PNG transmit commands (base64 payload).
 /// Subsequent chunks only include m (and q) per kitty protocol.
 pub fn kitty_transmit_png(
-  id : Int,
+  id : Int32,
   payload : String,
-  chunk_size? : Int = 4096,
+  chunk_size~ : Int32 = 4096,
 ) -> Array[String] {
   let chunks = split_payload(payload, chunk_size~)
   let total = chunks.length()
@@ -68,11 +69,11 @@ pub fn kitty_transmit_png(
 /// Build raw RGB transmit commands (base64 payload).
 /// `width`/`height` are pixel dimensions, `f=24` for RGB.
 pub fn kitty_transmit_rgb(
-  id : Int,
-  width : Int,
-  height : Int,
+  id : Int32,
+  width : Int32,
+  height : Int32,
   payload : String,
-  chunk_size? : Int = 4096,
+  chunk_size~ : Int32 = 4096,
 ) -> Array[String] {
   let chunks = split_payload(payload, chunk_size~)
   let total = chunks.length()
@@ -104,11 +105,11 @@ pub fn kitty_transmit_rgb(
 /// Place an image at the current cursor position.
 /// Uses C=1 to avoid moving the cursor after placement.
 pub fn kitty_place(
-  id~ : Int,
-  placement_id~ : Int,
+  id~ : Int32,
+  placement_id~ : Int32,
   crop? : CropRect,
-  cols? : Int,
-  rows? : Int,
+  cols? : Int32,
+  rows? : Int32,
 ) -> String {
   let params = ["a=p", "i=\{id}", "p=\{placement_id}", "C=1"]
   match crop {
@@ -134,7 +135,7 @@ pub fn kitty_place(
 
 ///|
 /// Delete image data (and all placements).
-pub fn kitty_delete_image_data(id : Int) -> String {
+pub fn kitty_delete_image_data(id : Int32) -> String {
   kitty_command(["a=d", "d=I", "i=\{id}", "q=1"])
 }
 

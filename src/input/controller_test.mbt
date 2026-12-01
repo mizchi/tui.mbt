@@ -5,16 +5,16 @@
 
 ///|
 test "new controller with initial text" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   assert_eq(ctrl.get_text(), "hello")
   assert_eq(ctrl.get_cursor_pos(), 5)
 }
 
 ///|
 test "insert text" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
   let _ = ctrl.apply_action(Insert("hello"))
   assert_eq(ctrl.get_text(), "hello")
   assert_eq(ctrl.get_cursor_pos(), 5)
@@ -22,8 +22,8 @@ test "insert text" {
 
 ///|
 test "insert at cursor position" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "helo")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "helo")
   ctrl.set_cursor_pos(3)
   let _ = ctrl.apply_action(Insert("l"))
   assert_eq(ctrl.get_text(), "hello")
@@ -32,8 +32,8 @@ test "insert at cursor position" {
 
 ///|
 test "delete backward" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let _ = ctrl.apply_action(DeleteBackward)
   assert_eq(ctrl.get_text(), "hell")
   assert_eq(ctrl.get_cursor_pos(), 4)
@@ -41,8 +41,8 @@ test "delete backward" {
 
 ///|
 test "delete backward at start does nothing" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   ctrl.set_cursor_pos(0)
   let _ = ctrl.apply_action(DeleteBackward)
   assert_eq(ctrl.get_text(), "hello")
@@ -51,8 +51,8 @@ test "delete backward at start does nothing" {
 
 ///|
 test "delete forward" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   ctrl.set_cursor_pos(0)
   let _ = ctrl.apply_action(DeleteForward)
   assert_eq(ctrl.get_text(), "ello")
@@ -61,8 +61,8 @@ test "delete forward" {
 
 ///|
 test "delete forward at end does nothing" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let _ = ctrl.apply_action(DeleteForward)
   assert_eq(ctrl.get_text(), "hello")
   assert_eq(ctrl.get_cursor_pos(), 5)
@@ -70,16 +70,16 @@ test "delete forward at end does nothing" {
 
 ///|
 test "move cursor left" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let _ = ctrl.apply_action(MoveCursorLeft)
   assert_eq(ctrl.get_cursor_pos(), 4)
 }
 
 ///|
 test "move cursor left at start does nothing" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   ctrl.set_cursor_pos(0)
   let _ = ctrl.apply_action(MoveCursorLeft)
   assert_eq(ctrl.get_cursor_pos(), 0)
@@ -87,8 +87,8 @@ test "move cursor left at start does nothing" {
 
 ///|
 test "move cursor right" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   ctrl.set_cursor_pos(0)
   let _ = ctrl.apply_action(MoveCursorRight)
   assert_eq(ctrl.get_cursor_pos(), 1)
@@ -96,24 +96,24 @@ test "move cursor right" {
 
 ///|
 test "move cursor right at end does nothing" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let _ = ctrl.apply_action(MoveCursorRight)
   assert_eq(ctrl.get_cursor_pos(), 5)
 }
 
 ///|
 test "move to line start" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello world")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello world")
   let _ = ctrl.apply_action(MoveToLineStart)
   assert_eq(ctrl.get_cursor_pos(), 0)
 }
 
 ///|
 test "move to line end" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello world")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello world")
   ctrl.set_cursor_pos(0)
   let _ = ctrl.apply_action(MoveToLineEnd)
   assert_eq(ctrl.get_cursor_pos(), 11)
@@ -121,8 +121,8 @@ test "move to line end" {
 
 ///|
 test "delete to line start" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello world")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello world")
   ctrl.set_cursor_pos(6)
   let _ = ctrl.apply_action(DeleteToLineStart)
   assert_eq(ctrl.get_text(), "world")
@@ -131,8 +131,8 @@ test "delete to line start" {
 
 ///|
 test "delete to line end" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello world")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello world")
   ctrl.set_cursor_pos(5)
   let _ = ctrl.apply_action(DeleteToLineEnd)
   assert_eq(ctrl.get_text(), "hello")
@@ -141,8 +141,8 @@ test "delete to line end" {
 
 ///|
 test "newline in multiline mode" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let _ = ctrl.apply_action(NewLine)
   assert_eq(ctrl.get_text(), "hello\n")
   assert_eq(ctrl.get_cursor_pos(), 6)
@@ -150,8 +150,8 @@ test "newline in multiline mode" {
 
 ///|
 test "set text resets cursor if beyond length" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello world")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello world")
   ctrl.set_text("hi")
   assert_eq(ctrl.get_text(), "hi")
   assert_eq(ctrl.get_cursor_pos(), 2)
@@ -159,8 +159,8 @@ test "set text resets cursor if beyond length" {
 
 ///|
 test "get display state" {
-  let config = TextInputConfig::new(80, 5)
-  let ctrl = TextInputController::new(config, "line1\nline2\nline3")
+  let config = @input.TextInputConfig::new(80, 5)
+  let ctrl = @input.TextInputController::new(config, "line1\nline2\nline3")
   let state = ctrl.get_display_state()
   assert_eq(state.total_lines, 3)
   assert_eq(state.cursor_line, 2)
@@ -170,8 +170,8 @@ test "get display state" {
 
 ///|
 test "scroll offset adjustment" {
-  let config = TextInputConfig::new(80, 2)
-  let ctrl = TextInputController::new(
+  let config = @input.TextInputConfig::new(80, 2)
+  let ctrl = @input.TextInputController::new(
     config, "line1\nline2\nline3\nline4\nline5",
   )
   let state = ctrl.get_display_state()
@@ -184,8 +184,8 @@ test "scroll offset adjustment" {
 
 ///|
 test "cursor up and down with multiline" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "abc\ndefgh\nij")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "abc\ndefgh\nij")
   // Cursor at end of last line (position 12)
   assert_eq(ctrl.get_cursor_pos(), 12)
   // Move up
@@ -196,32 +196,32 @@ test "cursor up and down with multiline" {
 
 ///|
 test "confirm action returns false" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let handled = ctrl.apply_action(Confirm)
   assert_false(handled)
 }
 
 ///|
 test "cancel action returns false" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let handled = ctrl.apply_action(Cancel)
   assert_false(handled)
 }
 
 ///|
 test "tab action returns false" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "hello")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "hello")
   let handled = ctrl.apply_action(Tab)
   assert_false(handled)
 }
 
 ///|
 test "move to line start with multiline" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "line1\nline2\nline3")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "line1\nline2\nline3")
   // Cursor at end (position 17)
   assert_eq(ctrl.get_cursor_pos(), 17)
   // Move to line start should go to start of "line3" (position 12)
@@ -231,8 +231,8 @@ test "move to line start with multiline" {
 
 ///|
 test "move to line end with multiline" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "line1\nline2\nline3")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "line1\nline2\nline3")
   // Set cursor to start of "line2" (position 6)
   ctrl.set_cursor_pos(6)
   // Move to line end should go to end of "line2" (position 11, before \n)
@@ -242,8 +242,8 @@ test "move to line end with multiline" {
 
 ///|
 test "move to line start from middle of line" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "abc\ndefgh\nij")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "abc\ndefgh\nij")
   // Set cursor to middle of "defgh" (position 6)
   ctrl.set_cursor_pos(6)
   // Move to line start should go to start of "defgh" (position 4)
@@ -253,8 +253,8 @@ test "move to line start from middle of line" {
 
 ///|
 test "move to line start after inserting newline" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   // Simulate typing: "abc" + Enter + "def"
   let _ = ctrl.apply_action(Insert("abc"))
   let _ = ctrl.apply_action(NewLine)
@@ -269,8 +269,8 @@ test "move to line start after inserting newline" {
 
 ///|
 test "move to line end after inserting newline" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   // Simulate typing: "abc" + Enter + "def"
   let _ = ctrl.apply_action(Insert("abc"))
   let _ = ctrl.apply_action(NewLine)
@@ -284,8 +284,8 @@ test "move to line end after inserting newline" {
 
 ///|
 test "buffer contains newline character" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   let _ = ctrl.apply_action(Insert("line1"))
   let _ = ctrl.apply_action(NewLine)
   let _ = ctrl.apply_action(Insert("line2"))
@@ -299,8 +299,8 @@ test "buffer contains newline character" {
 
 ///|
 test "move to line start - cursor at end of second line" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   // Type: "hello" + Enter + "world"
   let _ = ctrl.apply_action(Insert("hello"))
   assert_eq(ctrl.get_cursor_pos(), 5)
@@ -317,8 +317,8 @@ test "move to line start - cursor at end of second line" {
 
 ///|
 test "move to line start - cursor in middle of second line" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   // Type: "hello" + Enter + "world"
   let _ = ctrl.apply_action(Insert("hello"))
   let _ = ctrl.apply_action(NewLine)
@@ -332,8 +332,8 @@ test "move to line start - cursor in middle of second line" {
 
 ///|
 test "move to line start - cursor at start of line already" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   // Type: "hello" + Enter + "world"
   let _ = ctrl.apply_action(Insert("hello"))
   let _ = ctrl.apply_action(NewLine)
@@ -348,8 +348,8 @@ test "move to line start - cursor at start of line already" {
 ///|
 test "narrow width wrapping and MoveToLineStart" {
   // Simulate narrow editor width
-  let config = TextInputConfig::new(10, 5, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(10, 5, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
   // Type a long line that wraps
   let _ = ctrl.apply_action(Insert("abcdefghijklmnop"))
   // With width=10, should wrap into 2 lines: "abcdefghij" and "klmnop"
@@ -368,8 +368,8 @@ test "narrow width wrapping and MoveToLineStart" {
 
 ///|
 test "move to line start with narrow width - middle of wrapped line" {
-  let config = TextInputConfig::new(10, 5, multiline=true)
-  let ctrl = TextInputController::new(config, "abcdefghijklmnop")
+  let config = @input.TextInputConfig::new(10, 5, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "abcdefghijklmnop")
   // Cursor at position 12 (middle of second wrapped line)
   ctrl.set_cursor_pos(12)
   // MoveToLineStart should go to position 10
@@ -383,14 +383,14 @@ test "move to line start with narrow width - middle of wrapped line" {
 test "interpret_key - Enter with default config returns Confirm not NewLine" {
   // Default multiline config: confirm_on_shift_enter = false
   // This means Enter = Confirm, Shift+Enter = NewLine
-  let config = TextInputConfig::new(80, 10, multiline=true)
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
 
   // Simulate Enter key (no shift) - this is what Mac Enter sends
   let enter_event = @events.KeyEvent::Special(
     @events.SpecialKey::Enter,
     @events.KeyModifier::None,
   )
-  let action = interpret_key(enter_event, config)
+  let action = @input.interpret_key(enter_event, config)
 
   // With default config, Enter should return Confirm (NOT NewLine!)
   // This is why user's Enter doesn't insert newline
@@ -401,7 +401,7 @@ test "interpret_key - Enter with default config returns Confirm not NewLine" {
 /// Test: With confirm_on_shift_enter=true, Enter inserts newline
 test "interpret_key - Enter with confirm_on_shift_enter=true returns NewLine" {
   // Config where Enter inserts newline, Shift+Enter confirms
-  let config = TextInputConfig::new(
+  let config = @input.TextInputConfig::new(
     80,
     10,
     multiline=true,
@@ -413,7 +413,7 @@ test "interpret_key - Enter with confirm_on_shift_enter=true returns NewLine" {
     @events.SpecialKey::Enter,
     @events.KeyModifier::None,
   )
-  let action = interpret_key(enter_event, config)
+  let action = @input.interpret_key(enter_event, config)
 
   // With confirm_on_shift_enter=true, Enter should return NewLine
   assert_eq(action, NewLine)
@@ -423,8 +423,8 @@ test "interpret_key - Enter with confirm_on_shift_enter=true returns NewLine" {
 /// Test: User scenario - types text, presses Enter (Mac), expects newline
 /// This test demonstrates the current broken behavior
 test "user scenario - Enter on Mac does NOT insert newline with default config" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // User types "hello"
   let _ = ctrl.apply_action(Insert("hello"))
@@ -435,7 +435,7 @@ test "user scenario - Enter on Mac does NOT insert newline with default config" 
     @events.SpecialKey::Enter,
     @events.KeyModifier::None,
   )
-  let action = interpret_key(enter_event, config)
+  let action = @input.interpret_key(enter_event, config)
 
   // With default config, this returns Confirm, not NewLine!
   // So the newline is NOT inserted, editing ends
@@ -453,13 +453,13 @@ test "user scenario - Enter on Mac does NOT insert newline with default config" 
 ///|
 /// Test: User scenario - with correct config, Enter inserts newline
 test "user scenario - Enter inserts newline with confirm_on_shift_enter=true" {
-  let config = TextInputConfig::new(
+  let config = @input.TextInputConfig::new(
     80,
     10,
     multiline=true,
     confirm_on_shift_enter=true,
   )
-  let ctrl = TextInputController::new(config, "")
+  let ctrl = @input.TextInputController::new(config, "")
 
   // User types "hello"
   let _ = ctrl.apply_action(Insert("hello"))
@@ -469,7 +469,7 @@ test "user scenario - Enter inserts newline with confirm_on_shift_enter=true" {
     @events.SpecialKey::Enter,
     @events.KeyModifier::None,
   )
-  let action = interpret_key(enter_event, config)
+  let action = @input.interpret_key(enter_event, config)
 
   // With confirm_on_shift_enter=true, Enter returns NewLine
   assert_eq(action, NewLine)
@@ -491,8 +491,8 @@ test "user scenario - Enter inserts newline with confirm_on_shift_enter=true" {
 ///|
 /// Test: Insert multiple Unicode characters at line start (single Insert action)
 test "insert multiple unicode chars at line start - single action" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Insert "日本語" as a single action (like paste or IME commit)
   let _ = ctrl.apply_action(Insert("日本語"))
@@ -503,8 +503,8 @@ test "insert multiple unicode chars at line start - single action" {
 ///|
 /// Test: Insert multiple Unicode characters at line start (one by one, like IME in raw mode)
 test "insert multiple unicode chars at line start - one by one" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Insert each character separately (like read_key processes IME input)
   let _ = ctrl.apply_action(Insert("日"))
@@ -521,8 +521,8 @@ test "insert multiple unicode chars at line start - one by one" {
 ///|
 /// Test: Insert Unicode at cursor position 0 in non-empty buffer
 test "insert unicode at position 0 in non-empty buffer" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "abc")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "abc")
 
   // Move to start
   ctrl.set_cursor_pos(0)
@@ -545,8 +545,8 @@ test "insert unicode at position 0 in non-empty buffer" {
 ///|
 /// Test: Insert emoji (surrogate pair) at line start
 test "insert emoji at line start" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Insert emoji (4-byte UTF-8)
   let _ = ctrl.apply_action(Insert("😀"))
@@ -561,8 +561,8 @@ test "insert emoji at line start" {
 ///|
 /// Test: Insert multiple emojis at line start
 test "insert multiple emojis at line start" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
   let _ = ctrl.apply_action(Insert("😀"))
   assert_eq(ctrl.get_cursor_pos(), 1) // 1 emoji = 1 char in MoonBit
   let _ = ctrl.apply_action(Insert("🎉"))
@@ -612,8 +612,8 @@ test "char to_string for emoji roundtrip" {
 ///|
 /// Test: Display state with empty buffer
 test "display state with empty buffer" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Get display state for empty buffer
   let state = ctrl.get_display_state()
@@ -626,8 +626,8 @@ test "display state with empty buffer" {
 ///|
 /// Test: Display state after inserting at position 0
 test "display state after insert at position 0" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Insert first character
   let _ = ctrl.apply_action(Insert("日"))
@@ -641,8 +641,8 @@ test "display state after insert at position 0" {
 ///|
 /// Test: Rapid sequential inserts at position 0 (simulating IME)
 test "rapid sequential inserts simulating IME" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Simulate IME sending characters one by one rapidly
   let chars = ["日", "本", "語"]
@@ -666,8 +666,8 @@ test "rapid sequential inserts simulating IME" {
 ///|
 /// Test: IME batch input - hiragana string
 test "IME batch input - hiragana" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Simulate IME confirming "こんにちは" as a single batch
   let _ = ctrl.apply_action(Insert("こんにちは"))
@@ -678,8 +678,8 @@ test "IME batch input - hiragana" {
 ///|
 /// Test: IME batch input - kanji string
 test "IME batch input - kanji" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Simulate IME confirming "日本語入力" as a single batch
   let _ = ctrl.apply_action(Insert("日本語入力"))
@@ -690,8 +690,8 @@ test "IME batch input - kanji" {
 ///|
 /// Test: IME batch input - mixed content
 test "IME batch input - mixed content" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Simulate IME confirming mixed content
   let _ = ctrl.apply_action(Insert("Hello世界"))
@@ -702,8 +702,8 @@ test "IME batch input - mixed content" {
 ///|
 /// Test: IME batch input - insert in middle of existing text
 test "IME batch input - insert in middle" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "abc")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "abc")
 
   // Move cursor to middle
   ctrl.set_cursor_pos(1)
@@ -717,8 +717,8 @@ test "IME batch input - insert in middle" {
 ///|
 /// Test: IME batch input - append to existing text
 test "IME batch input - append" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "Hello ")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "Hello ")
 
   // Cursor is at end
   assert_eq(ctrl.get_cursor_pos(), 6)
@@ -732,8 +732,8 @@ test "IME batch input - append" {
 ///|
 /// Test: IME batch input - long string
 test "IME batch input - long string" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Simulate long IME input
   let long_text = "これは長い日本語のテキストです"
@@ -745,8 +745,8 @@ test "IME batch input - long string" {
 ///|
 /// Test: IME batch input - with newlines (multiline mode)
 test "IME batch input - multiline" {
-  let config = TextInputConfig::new(80, 10, multiline=true)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10, multiline=true)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // First line
   let _ = ctrl.apply_action(Insert("一行目"))
@@ -761,8 +761,8 @@ test "IME batch input - multiline" {
 ///|
 /// Test: IME batch input - cursor movement after insert
 test "IME batch input - cursor movement" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Insert text
   let _ = ctrl.apply_action(Insert("テスト"))
@@ -781,8 +781,8 @@ test "IME batch input - cursor movement" {
 ///|
 /// Test: IME batch input - delete after insert
 test "IME batch input - delete after insert" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "")
 
   // Insert text
   let _ = ctrl.apply_action(Insert("あいうえお"))
@@ -797,8 +797,8 @@ test "IME batch input - delete after insert" {
 ///|
 /// Test: IME batch input - empty string keeps text unchanged
 test "IME batch input - empty string" {
-  let config = TextInputConfig::new(80, 10)
-  let ctrl = TextInputController::new(config, "test")
+  let config = @input.TextInputConfig::new(80, 10)
+  let ctrl = @input.TextInputController::new(config, "test")
 
   // Insert empty string - returns true but doesn't change content
   let handled = ctrl.apply_action(Insert(""))

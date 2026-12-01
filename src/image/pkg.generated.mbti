@@ -8,41 +8,44 @@ import {
 // Values
 pub fn base64_encode(BytesView) -> String
 
-pub fn center_rect(Int, Int, Int, Int) -> ImageRect
+pub fn center_rect(Int32, Int32, Int32, Int32) -> ImageRect
 
-pub fn clamp_rect(Int, Int, ImageRect) -> ImageRect
+pub fn clamp_rect(Int32, Int32, ImageRect) -> ImageRect
 
-pub fn image_asset_png(Int, Int, BytesView) -> ImageAsset
+pub fn image_asset_png(Int32, Int32, BytesView) -> ImageAsset
 
-pub fn image_asset_rgb(Int, Int, BytesView) -> ImageAsset
+pub fn image_asset_rgb(Int32, Int32, BytesView) -> ImageAsset
 
-pub fn image_rect(Int, Int, Int, Int) -> ImageRect
+pub fn image_rect(Int32, Int32, Int32, Int32) -> ImageRect
 
-pub fn read_png_asset(String, Int, Int) -> ImageAsset?
+pub fn read_png_asset(String, Int32, Int32) -> ImageAsset?
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct ImageAsset {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   format : ImageFormat
   payload_base64 : String
-} derive(@debug.Debug)
+}
 pub impl Show for ImageAsset
 
+#derive(Eq, @debug.Debug)
 pub enum ImageFormat {
   Png
   Rgb
-} derive(Eq, @debug.Debug)
+}
 pub impl Show for ImageFormat
 
+#derive(Eq, @debug.Debug)
 pub struct ImageRect {
-  x : Int
-  y : Int
-  w : Int
-  h : Int
-} derive(Eq, @debug.Debug)
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
 pub impl Show for ImageRect
 
 // Type aliases

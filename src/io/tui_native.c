@@ -21,9 +21,29 @@
 
 #ifdef _WIN32
 
-// Store original console mode for restoration
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif
+#ifndef ENABLE_INSERT_MODE
+#define ENABLE_INSERT_MODE 0x0020
+#endif
+#ifndef ENABLE_QUICK_EDIT_MODE
+#define ENABLE_QUICK_EDIT_MODE 0x0040
+#endif
+#ifndef ENABLE_EXTENDED_FLAGS
+#define ENABLE_EXTENDED_FLAGS 0x0080
+#endif
+#ifndef ENABLE_VIRTUAL_TERMINAL_INPUT
+#define ENABLE_VIRTUAL_TERMINAL_INPUT 0x0200
+#endif
+
+// Store original console modes for restoration
 static DWORD orig_input_mode = 0;
+static DWORD orig_output_mode = 0;
 static int raw_mode_enabled = 0;
+static int output_vt_enabled = 0;
+static int atexit_registered = 0;
+static int ctrl_handler_registered = 0;
 
 // Console handle for keyboard input (STDIN or CONIN$ fallback)
 static HANDLE tty_handle = INVALID_HANDLE_VALUE;
@@ -165,6 +185,88 @@ static int read_console_byte(void) {
     return ch;
 }
 
+static void restore_console_modes(int emit_reset_seq) {
+    if (output_vt_enabled) {
+        HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+        if (hOut != INVALID_HANDLE_VALUE && hOut != NULL) {
+            if (emit_reset_seq) {
+                DWORD written = 0;
+                const WCHAR reset_seq[] = L"\x1b[0m\x1b[?2004l\x1b[?25h\x1b[?2026l";
+                WriteConsoleW(
+                    hOut,
+                    reset_seq,
+                    (DWORD)(sizeof(reset_seq) / sizeof(WCHAR) - 1),
+                    &written,
+                    NULL
+                );
+            }
+            SetConsoleMode(hOut, orig_output_mode);
+        }
+        output_vt_enabled = 0;
+    }
+
+    if (raw_mode_enabled) {
+        HANDLE handle = get_tty_handle();
+        if (handle != INVALID_HANDLE_VALUE && handle != NULL) {
+            DWORD restore_in = orig_input_mode;
+            if (restore_in & (ENABLE_QUICK_EDIT_MODE | ENABLE_INSERT_MODE)) {
+                restore_in |= ENABLE_EXTENDED_FLAGS;
+            }
+            SetConsoleMode(handle, restore_in);
+        }
+        release_tty_handle();
+        reset_pending_bytes();
+        raw_mode_enabled = 0;
+    }
+}
+
+static void tui_restore_atexit(void) {
+    if (!raw_mode_enabled && !output_vt_enabled) return;
+    restore_console_modes(raw_mode_enabled);
+}
+
+static BOOL WINAPI tui_ctrl_handler(DWORD ctrl_type) {
+    (void)ctrl_type;
+    tui_restore_atexit();
+    return FALSE;
+}
+
+static void register_cleanup_handlers(void) {
+    if (!atexit_registered) {
+        atexit(tui_restore_atexit);
+        atexit_registered = 1;
+    }
+    if (!ctrl_handler_registered) {
+        if (SetConsoleCtrlHandler(tui_ctrl_handler, TRUE)) {
+            ctrl_handler_registered = 1;
+        }
+    }
+}
+
+// Ensure stdout has VT processing enabled when attached to a real console.
+// Returns 1 if stdout is a real console handle, 0 if redirected/piped.
+static int ensure_stdout_vt_mode(HANDLE stdout_handle) {
+    if (stdout_handle == INVALID_HANDLE_VALUE || stdout_handle == NULL) {
+        return 0;
+    }
+    DWORD mode = 0;
+    if (!GetConsoleMode(stdout_handle, &mode)) {
+        return 0;
+    }
+    if (!output_vt_enabled) {
+        orig_output_mode = mode;
+        DWORD new_out = mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING | ENABLE_PROCESSED_OUTPUT;
+        if (new_out != mode) {
+            if (!SetConsoleMode(stdout_handle, new_out)) {
+                SetConsoleMode(stdout_handle, mode | ENABLE_PROCESSED_OUTPUT);
+            }
+        }
+        output_vt_enabled = 1;
+        register_cleanup_handlers();
+    }
+    return 1;
+}
+
 // Enable raw mode for character-by-character input
 int tui_enable_raw_mode(void) {
     if (raw_mode_enabled) return 0;
@@ -177,40 +279,57 @@ int tui_enable_raw_mode(void) {
         return -1;
     }
 
-    DWORD raw_mode = orig_input_mode & ~(ENABLE_ECHO_INPUT | ENABLE_LINE_INPUT | ENABLE_PROCESSED_INPUT);
-#ifdef ENABLE_VIRTUAL_TERMINAL_INPUT
+    // Preserve QuickEdit/Insert flags via ENABLE_EXTENDED_FLAGS so terminal
+    // selection and scrollback remain intact after restoration.
+    DWORD raw_mode = orig_input_mode &
+        ~(DWORD)(ENABLE_ECHO_INPUT | ENABLE_LINE_INPUT | ENABLE_PROCESSED_INPUT);
+    if (raw_mode & (ENABLE_QUICK_EDIT_MODE | ENABLE_INSERT_MODE)) {
+        raw_mode |= ENABLE_EXTENDED_FLAGS;
+    }
     if (!SetConsoleMode(handle, raw_mode | ENABLE_VIRTUAL_TERMINAL_INPUT) &&
         !SetConsoleMode(handle, raw_mode)) {
         release_tty_handle();
         return -1;
     }
-#else
-    if (!SetConsoleMode(handle, raw_mode)) {
-        release_tty_handle();
-        return -1;
-    }
-#endif
+
+    // Enable ANSI/VT processing on stdout when attached to a real console.
+    ensure_stdout_vt_mode(GetStdHandle(STD_OUTPUT_HANDLE));
 
     raw_mode_enabled = 1;
+    register_cleanup_handlers();
     return 0;
 }
 
 // Disable raw mode and restore original settings
 int tui_disable_raw_mode(void) {
-    if (!raw_mode_enabled) return 0;
+    if (!raw_mode_enabled && !output_vt_enabled) return 0;
 
-    HANDLE handle = get_tty_handle();
-    if (handle == INVALID_HANDLE_VALUE) return 0;
-
-    if (!SetConsoleMode(handle, orig_input_mode)) {
+    int rc = 0;
+    if (raw_mode_enabled) {
+        HANDLE handle = get_tty_handle();
+        if (handle != INVALID_HANDLE_VALUE && handle != NULL) {
+            DWORD restore_in = orig_input_mode;
+            if (restore_in & (ENABLE_QUICK_EDIT_MODE | ENABLE_INSERT_MODE)) {
+                restore_in |= ENABLE_EXTENDED_FLAGS;
+            }
+            if (!SetConsoleMode(handle, restore_in)) {
+                rc = -1;
+            }
+        }
         release_tty_handle();
-        return -1;
+        reset_pending_bytes();
+        raw_mode_enabled = 0;
     }
 
-    release_tty_handle();
-    reset_pending_bytes();
-    raw_mode_enabled = 0;
-    return 0;
+    if (output_vt_enabled) {
+        HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+        if (hOut != INVALID_HANDLE_VALUE && hOut != NULL) {
+            SetConsoleMode(hOut, orig_output_mode);
+        }
+        output_vt_enabled = 0;
+    }
+
+    return rc;
 }
 
 // Check if raw mode is enabled
@@ -263,26 +382,63 @@ int tui_read_bytes(unsigned char* buf, int max_len) {
     return count;
 }
 
-// Write string to stdout without newline
-void tui_print_raw(const char* str, int len) {
-    DWORD written = 0;
-    HANDLE stdout_handle = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (stdout_handle != INVALID_HANDLE_VALUE &&
-        WriteFile(stdout_handle, str, (DWORD)len, &written, NULL)) {
-        return;
-    }
-    fwrite(str, 1, (size_t)len, stdout);
-}
+// Write UTF-8 bytes directly to a Windows console using WriteConsoleW
+// (bypasses Console CodePage without calling SetConsoleOutputCP), falling back
+// to raw WriteFile/fwrite when stdout is piped or redirected.
+static void tui_write_utf8_win32(const char* buf, int len) {
+    if (buf == NULL || len <= 0) return;
 
-// Write bytes to stdout without newline
-void tui_write_bytes(const unsigned char* buf, int len) {
-    DWORD written = 0;
     HANDLE stdout_handle = GetStdHandle(STD_OUTPUT_HANDLE);
     if (stdout_handle != INVALID_HANDLE_VALUE &&
+        stdout_handle != NULL &&
+        ensure_stdout_vt_mode(stdout_handle)) {
+        int wlen = MultiByteToWideChar(CP_UTF8, 0, buf, len, NULL, 0);
+        if (wlen > 0) {
+            WCHAR stack_buf[1024];
+            WCHAR* wbuf = (wlen <= 1024)
+                ? stack_buf
+                : (WCHAR*)malloc((size_t)wlen * sizeof(WCHAR));
+            if (wbuf != NULL) {
+                int converted = MultiByteToWideChar(CP_UTF8, 0, buf, len, wbuf, wlen);
+                if (converted > 0) {
+                    int offset = 0;
+                    const int max_chunk = 16384;
+                    while (offset < converted) {
+                        int remaining = converted - offset;
+                        DWORD to_write = (DWORD)(remaining > max_chunk ? max_chunk : remaining);
+                        DWORD written = 0;
+                        if (!WriteConsoleW(stdout_handle, wbuf + offset, to_write, &written, NULL)) {
+                            break;
+                        }
+                        if (written == 0) {
+                            break;
+                        }
+                        offset += (int)written;
+                    }
+                }
+                if (wbuf != stack_buf) free(wbuf);
+                return;
+            }
+        }
+    }
+
+    DWORD written = 0;
+    if (stdout_handle != INVALID_HANDLE_VALUE &&
+        stdout_handle != NULL &&
         WriteFile(stdout_handle, buf, (DWORD)len, &written, NULL)) {
         return;
     }
     fwrite(buf, 1, (size_t)len, stdout);
+}
+
+// Write string to stdout without newline
+void tui_print_raw(const char* str, int len) {
+    tui_write_utf8_win32(str, len);
+}
+
+// Write bytes to stdout without newline
+void tui_write_bytes(const unsigned char* buf, int len) {
+    tui_write_utf8_win32((const char*)buf, len);
 }
 
 // Flush stdout

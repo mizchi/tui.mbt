@@ -1,13 +1,13 @@
 ///|
 pub(all) struct Color {
-  r : Int
-  g : Int
-  b : Int
+  r : Int32
+  g : Int32
+  b : Int32
 }
 
 ///|
-pub fn Color::rgb(r : Int, g : Int, b : Int) -> Color {
-  { r, g, b }
+pub fn Color::rgb(r : Int32, g : Int32, b : Int32) -> Color {
+  { r, g, b, }
 }
 
 ///|
@@ -17,22 +17,22 @@ let base64_chars : String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy
 let kitty_chunk_size = 4096
 
 ///|
-let kitty_pixels_per_chunk : Int = kitty_chunk_size / 4
+let kitty_pixels_per_chunk : Int32 = kitty_chunk_size / 4
 
 ///|
 let kitty_white_triplet = "////"
 
 ///|
-pub fn chunk_size() -> Int {
+pub fn chunk_size() -> Int32 {
   kitty_chunk_size
 }
 
 ///|
 fn write_base64_triplet(
   buf : StringBuilder,
-  b0 : Int,
-  b1 : Int,
-  b2 : Int,
+  b0 : Int32,
+  b1 : Int32,
+  b2 : Int32,
 ) -> Unit {
   let c0 = (b0 >> 2) & 0x3F
   let c1 = ((b0 << 4) | (b1 >> 4)) & 0x3F
@@ -45,7 +45,7 @@ fn write_base64_triplet(
 }
 
 ///|
-fn encode_base64_triplet(b0 : Int, b1 : Int, b2 : Int) -> String {
+fn encode_base64_triplet(b0 : Int32, b1 : Int32, b2 : Int32) -> String {
   let buf = StringBuilder()
   write_base64_triplet(buf, b0, b1, b2)
   buf.to_string()
@@ -64,7 +64,7 @@ fn build_kitty_palette_triplets(colors : Array[Color]) -> Array[String] {
 fn write_kitty_pixel_triplet(
   buf : StringBuilder,
   triplets : Array[String],
-  color_idx : Int,
+  color_idx : Int32,
 ) -> Unit {
   if color_idx >= 0 && color_idx < triplets.length() {
     buf.write_string(triplets[color_idx])
@@ -74,7 +74,7 @@ fn write_kitty_pixel_triplet(
 }
 
 ///|
-fn kitty_pixel_triplet(triplets : Array[String], color_idx : Int) -> String {
+fn kitty_pixel_triplet(triplets : Array[String], color_idx : Int32) -> String {
   if color_idx >= 0 && color_idx < triplets.length() {
     triplets[color_idx]
   } else {
@@ -84,10 +84,10 @@ fn kitty_pixel_triplet(triplets : Array[String], color_idx : Int) -> String {
 
 ///|
 fn indexed_uniform_color_index(
-  width : Int,
-  height : Int,
-  pixels : Array[Int],
-) -> Int? {
+  width : Int32,
+  height : Int32,
+  pixels : Array[Int32],
+) -> Int32? {
   let pixel_count = width * height
   if pixel_count == 0 || pixels.length() == 0 {
     return None
@@ -104,8 +104,8 @@ fn indexed_uniform_color_index(
 ///|
 fn write_kitty_chunk_header(
   buf : StringBuilder,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   is_first : Bool,
   has_more : Bool,
 ) -> Unit {
@@ -123,10 +123,10 @@ fn write_kitty_chunk_header(
 }
 
 ///|
-async fn[T : @io.Writer] write_kitty_chunk_header_to(
+async fn[T : @io.TextWriter] write_kitty_chunk_header_to(
   writer : T,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   is_first : Bool,
   has_more : Bool,
 ) -> Unit {
@@ -163,7 +163,7 @@ async fn[T : @io.Writer] write_kitty_chunk_header_to(
 fn write_repeated_kitty_triplet(
   buf : StringBuilder,
   triplet : String,
-  count : Int,
+  count : Int32,
 ) -> Unit {
   if count > 0 {
     buf.write_string(triplet.repeat(count))
@@ -172,12 +172,12 @@ fn write_repeated_kitty_triplet(
 
 ///|
 fn to_kitty_uniform(
-  width : Int,
-  height : Int,
-  pixel_count : Int,
+  width : Int32,
+  height : Int32,
+  pixel_count : Int32,
   triplet : String,
 ) -> String {
-  let buf = StringBuilder(size_hint=pixel_count * 4)
+  let buf = StringBuilder(capacity=pixel_count * 4)
   let full_chunk_payload = triplet.repeat(kitty_pixels_per_chunk)
   let mut first_chunk = true
   let mut pixel_index = 0
@@ -203,11 +203,11 @@ fn to_kitty_uniform(
 }
 
 ///|
-async fn[T : @io.Writer] write_kitty_uniform(
+async fn[T : @io.TextWriter] write_kitty_uniform(
   writer : T,
-  width : Int,
-  height : Int,
-  pixel_count : Int,
+  width : Int32,
+  height : Int32,
+  pixel_count : Int32,
   triplet : String,
 ) -> Unit {
   let full_chunk_payload = triplet.repeat(kitty_pixels_per_chunk)
@@ -241,9 +241,9 @@ async fn[T : @io.Writer] write_kitty_uniform(
 
 ///|
 pub fn encode_indexed_pixels_to_kitty(
-  width : Int,
-  height : Int,
-  pixels : Array[Int],
+  width : Int32,
+  height : Int32,
+  pixels : Array[Int32],
   colors : Array[Color],
 ) -> String {
   let triplets = build_kitty_palette_triplets(colors)
@@ -258,7 +258,7 @@ pub fn encode_indexed_pixels_to_kitty(
       )
     None => ()
   }
-  let buf = StringBuilder(size_hint=pixel_count * 4)
+  let buf = StringBuilder(capacity=pixel_count * 4)
   let mut first_chunk = true
   let mut pixel_index = 0
   while pixel_index < pixel_count {
@@ -292,13 +292,13 @@ pub fn encode_indexed_pixels_to_kitty(
 ///|
 fn write_kitty_cell_image_header(
   buf : StringBuilder,
-  pixel_width : Int,
-  pixel_height : Int,
-  display_cols : Int,
-  display_rows : Int,
-  image_id : Int,
-  placement_id : Int,
-  image_format : Int,
+  pixel_width : Int32,
+  pixel_height : Int32,
+  display_cols : Int32,
+  display_rows : Int32,
+  image_id : Int32,
+  placement_id : Int32,
+  image_format : Int32,
   is_first : Bool,
   has_more : Bool,
 ) -> Unit {
@@ -336,21 +336,21 @@ fn write_kitty_cell_image_header(
 
 ///|
 pub fn encode_indexed_pixels_to_kitty_cells(
-  width : Int,
-  height : Int,
-  pixels : Array[Int],
+  width : Int32,
+  height : Int32,
+  pixels : Array[Int32],
   colors : Array[Color],
-  display_cols : Int,
-  display_rows : Int,
-  image_id? : Int = 0,
-  placement_id? : Int = 0,
+  display_cols : Int32,
+  display_rows : Int32,
+  image_id~ : Int32 = 0,
+  placement_id~ : Int32 = 0,
 ) -> String {
   let pixel_count = width * height
   if pixel_count <= 0 {
     return ""
   }
   let triplets = build_kitty_palette_triplets(colors)
-  let buf = StringBuilder(size_hint=pixel_count * 4)
+  let buf = StringBuilder(capacity=pixel_count * 4)
   let mut chunk = StringBuilder()
   let mut chunk_len = 0
   let mut first_chunk = true
@@ -388,13 +388,13 @@ pub fn encode_indexed_pixels_to_kitty_cells(
 ///|
 fn encode_base64_payload_as_kitty_image(
   b64_data : String,
-  image_format : Int,
-  pixel_width : Int,
-  pixel_height : Int,
-  display_cols : Int,
-  display_rows : Int,
-  image_id : Int,
-  placement_id : Int,
+  image_format : Int32,
+  pixel_width : Int32,
+  pixel_height : Int32,
+  display_cols : Int32,
+  display_rows : Int32,
+  image_id : Int32,
+  placement_id : Int32,
 ) -> String {
   if b64_data.length() == 0 {
     return ""
@@ -430,10 +430,10 @@ fn encode_base64_payload_as_kitty_image(
 ///|
 pub fn encode_png_base64_to_kitty_image(
   b64_data : String,
-  display_cols : Int,
-  display_rows : Int,
-  image_id? : Int = 0,
-  placement_id? : Int = 0,
+  display_cols : Int32,
+  display_rows : Int32,
+  image_id~ : Int32 = 0,
+  placement_id~ : Int32 = 0,
 ) -> String {
   encode_base64_payload_as_kitty_image(
     b64_data, 100, 0, 0, display_cols, display_rows, image_id, placement_id,
@@ -443,12 +443,12 @@ pub fn encode_png_base64_to_kitty_image(
 ///|
 pub fn encode_rgba_base64_to_kitty_image(
   b64_data : String,
-  pixel_width : Int,
-  pixel_height : Int,
-  display_cols : Int,
-  display_rows : Int,
-  image_id? : Int = 0,
-  placement_id? : Int = 0,
+  pixel_width : Int32,
+  pixel_height : Int32,
+  display_cols : Int32,
+  display_rows : Int32,
+  image_id~ : Int32 = 0,
+  placement_id~ : Int32 = 0,
 ) -> String {
   encode_base64_payload_as_kitty_image(
     b64_data, 32, pixel_width, pixel_height, display_cols, display_rows, image_id,
@@ -458,10 +458,10 @@ pub fn encode_rgba_base64_to_kitty_image(
 
 ///|
 pub fn encode_put_placement(
-  image_id : Int,
-  placement_id : Int,
-  display_cols : Int,
-  display_rows : Int,
+  image_id : Int32,
+  placement_id : Int32,
+  display_cols : Int32,
+  display_rows : Int32,
 ) -> String {
   if image_id <= 0 || placement_id <= 0 {
     return ""
@@ -478,7 +478,10 @@ pub fn encode_put_placement(
 }
 
 ///|
-pub fn encode_delete_placement(image_id : Int, placement_id : Int) -> String {
+pub fn encode_delete_placement(
+  image_id : Int32,
+  placement_id : Int32,
+) -> String {
   if image_id <= 0 || placement_id <= 0 {
     return ""
   }
@@ -490,11 +493,11 @@ pub fn encode_delete_placement(image_id : Int, placement_id : Int) -> String {
 }
 
 ///|
-pub async fn[T : @io.Writer] write_indexed_pixels_to_kitty(
+pub async fn[T : @io.TextWriter] write_indexed_pixels_to_kitty(
   writer : T,
-  width : Int,
-  height : Int,
-  pixels : Array[Int],
+  width : Int32,
+  height : Int32,
+  pixels : Array[Int32],
   colors : Array[Color],
 ) -> Unit {
   let triplets = build_kitty_palette_triplets(colors)

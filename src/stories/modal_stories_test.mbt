@@ -3,7 +3,7 @@
 
 ///|
 test "simple text renders" {
-  let story = VNodeStory::new(
+  let story = @stories.VNodeStory::new(
     "test",
     "simple",
     fn() { @vnode.text("HELLO") },
@@ -16,7 +16,7 @@ test "simple text renders" {
 
 ///|
 test "box with text renders" {
-  let story = VNodeStory::new(
+  let story = @stories.VNodeStory::new(
     "test",
     "boxed",
     fn() { @vnode.column(width=15.0, height=3.0, [@vnode.text("BOX")]) },
@@ -29,7 +29,7 @@ test "box with text renders" {
 
 ///|
 test "nested box renders" {
-  let story = VNodeStory::new(
+  let story = @stories.VNodeStory::new(
     "test",
     "nested",
     fn() {
@@ -46,7 +46,7 @@ test "nested box renders" {
 
 ///|
 test "centered text renders at center" {
-  let story = VNodeStory::new(
+  let story = @stories.VNodeStory::new(
     "test",
     "centered",
     fn() {
@@ -65,7 +65,7 @@ test "centered text renders at center" {
 
 ///|
 test "modal/centered_content story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "centered_content" {
       let plain = s.to_plain()
@@ -80,7 +80,7 @@ test "modal/centered_content story snapshot" {
 
 ///|
 test "modal/centered_modal story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "centered_modal" {
       let plain = s.to_plain()
@@ -104,7 +104,7 @@ test "modal/centered_modal story snapshot" {
 
 ///|
 test "modal/stacked_modal story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "stacked_modal" {
       let plain = s.to_plain()
@@ -132,7 +132,7 @@ test "modal/stacked_modal story snapshot" {
 
 ///|
 test "modal/nested_modals story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "nested_modals" {
       let plain = s.to_plain()
@@ -158,7 +158,7 @@ test "modal/nested_modals story snapshot" {
 
 ///|
 test "modal/full_overlay story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "full_overlay" {
       let plain = s.to_plain()
@@ -189,7 +189,7 @@ test "modal/full_overlay story snapshot" {
 
 ///|
 test "modal/alert_modal story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "alert_modal" {
       let plain = s.to_plain()
@@ -220,7 +220,7 @@ test "modal/alert_modal story snapshot" {
 
 ///|
 test "modal/command_launcher story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "command_launcher" {
       let plain = s.to_plain()
@@ -246,7 +246,7 @@ test "modal/command_launcher story snapshot" {
 
 ///|
 test "modal/spotlight_top_center story snapshot" {
-  let stories = modal_stories()
+  let stories = @stories.modal_stories()
   for s in stories {
     if s.name == "spotlight_top_center" {
       let plain = s.to_plain()
@@ -270,7 +270,7 @@ test "overlay/popup_centered" {
       @vnode.text("Popup!"),
     ]),
   )
-  let plain = render_overlay_plain(30, 10, main, [overlay])
+  let plain = @stories.render_overlay_plain(30, 10, main, [overlay])
   inspect(
     plain,
     content=(
@@ -294,7 +294,7 @@ test "overlay/popup_with_backdrop" {
     @vnode.column(border="single", bg="rgb(30,30,40)", [@vnode.text("HI")]),
     backdrop=true,
   )
-  let plain = render_overlay_plain(20, 7, main, [overlay])
+  let plain = @stories.render_overlay_plain(20, 7, main, [overlay])
   inspect(
     plain,
     content=(
@@ -315,7 +315,7 @@ test "overlay/popup_at_top" {
     backdrop=false,
     position=@vnode.PopupPosition::Top,
   )
-  let plain = render_overlay_plain(20, 7, main, [overlay])
+  let plain = @stories.render_overlay_plain(20, 7, main, [overlay])
   inspect(
     plain,
     content=(
@@ -338,7 +338,7 @@ test "overlay/popup_at_bottom" {
     backdrop=false,
     position=@vnode.PopupPosition::Bottom,
   )
-  let plain = render_overlay_plain(20, 7, main, [overlay])
+  let plain = @stories.render_overlay_plain(20, 7, main, [overlay])
   inspect(
     plain,
     content=(

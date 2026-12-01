@@ -3,7 +3,6 @@ import {
   "mizchi/tui/vnode",
   "mizchi/tui/render",
   "mizchi/signals",
-  "moonbitlang/async",
 }
 
 supported_targets = "js"

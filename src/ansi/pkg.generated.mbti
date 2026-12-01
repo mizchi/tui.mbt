@@ -2,7 +2,7 @@
 package "mizchi/tui/ansi"
 
 // Values
-pub fn ansi_bg_256(Int) -> String
+pub fn ansi_bg_256(Int32) -> String
 
 pub fn ansi_bg_reset() -> String
 
@@ -16,7 +16,7 @@ pub fn ansi_dim() -> String
 
 pub fn ansi_enter_alt_screen() -> String
 
-pub fn ansi_fg_256(Int) -> String
+pub fn ansi_fg_256(Int32) -> String
 
 pub fn ansi_fg_black() -> String
 
@@ -42,15 +42,15 @@ pub fn ansi_hide_cursor() -> String
 
 pub fn ansi_leave_alt_screen() -> String
 
-pub fn ansi_move_down(n? : Int) -> String
+pub fn ansi_move_down(n? : Int32) -> String
 
-pub fn ansi_move_left(n? : Int) -> String
+pub fn ansi_move_left(n? : Int32) -> String
 
-pub fn ansi_move_right(n? : Int) -> String
+pub fn ansi_move_right(n? : Int32) -> String
 
-pub fn ansi_move_to(Int, Int) -> String
+pub fn ansi_move_to(Int32, Int32) -> String
 
-pub fn ansi_move_up(n? : Int) -> String
+pub fn ansi_move_up(n? : Int32) -> String
 
 pub fn ansi_reset() -> String
 
@@ -70,7 +70,7 @@ pub fn enable_mouse() -> String
 
 pub fn enable_mouse_all() -> String
 
-pub fn rgb_to_256(Int, Int, Int) -> Int
+pub fn rgb_to_256(Int32, Int32, Int32) -> Int32
 
 // Errors
 

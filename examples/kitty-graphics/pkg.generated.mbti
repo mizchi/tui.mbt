@@ -1,0 +1,111 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example-kitty-graphics"
+
+import {
+  "mizchi/tui/image",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn advance_index(Int32, Int32, Int32) -> Int32
+
+pub fn advance_mandel(MandelState) -> Unit
+
+pub fn advance_position(Int32, Int32, Int32, Int32) -> MotionStep
+
+pub fn base64_encode(BytesView) -> String
+
+pub fn image_changed(ImageSprite, ImageSprite) -> Bool
+
+pub fn image_sprite(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> ImageSprite
+
+pub fn image_sprite_with_crop(Int32, Int32, Int32, Int32, Int32, Int32, @image.ImageRect, Int32, Int32) -> ImageSprite
+
+pub fn kitty_command(Array[String], payload? : String) -> String
+
+pub fn kitty_delete_all_visible() -> String
+
+pub fn kitty_delete_image_data(Int32) -> String
+
+pub fn kitty_place(id~ : Int32, placement_id~ : Int32, crop? : CropRect, cols? : Int32, rows? : Int32) -> String
+
+pub fn kitty_transmit_png(Int32, String, chunk_size? : Int32) -> Array[String]
+
+pub fn kitty_transmit_rgb(Int32, Int32, Int32, String, chunk_size? : Int32) -> Array[String]
+
+pub fn mandelbrot_escape(Double, Double, Int32) -> Int32
+
+pub fn mandelbrot_frame(MandelState, Int32, Int32, Int32) -> Bytes
+
+pub fn pattern_rgb(Int32, Int32, Int32) -> Bytes
+
+pub fn rect_changed(RectSprite, RectSprite) -> Bool
+
+pub fn rect_sprite(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> RectSprite
+
+pub fn solid_rgb(Int32, Int32, Int32, Int32, Int32) -> Bytes
+
+pub fn split_payload(String, chunk_size? : Int32) -> Array[String]
+
+pub fn step_image(ImageSprite, Int32, Int32) -> ImageSprite
+
+pub fn step_rect(RectSprite, Int32, Int32) -> RectSprite
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CropRect {
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
+
+type DemoState
+
+type ImageAssetEntry
+
+#derive(Eq, @debug.Debug)
+pub struct ImageSprite {
+  id : Int32
+  placement_id : Int32
+  x : Int32
+  y : Int32
+  cols : Int32
+  rows : Int32
+  crop : @image.ImageRect?
+  vx : Int32
+  vy : Int32
+}
+
+#derive(@debug.Debug)
+pub struct MandelState {
+  center_x : Double
+  center_y : Double
+  mut scale : Double
+  mut phase : Double
+}
+pub fn MandelState::new(center_x? : Double, center_y? : Double, scale? : Double, phase? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MotionStep {
+  pos : Int32
+  vel : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub struct RectSprite {
+  id : Int32
+  placement_id : Int32
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  vx : Int32
+  vy : Int32
+}
+
+// Type aliases
+
+// Traits

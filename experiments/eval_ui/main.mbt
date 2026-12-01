@@ -5,10 +5,10 @@ using @vnode {type TuiNode, column, row, view, grid, grid_item, grid_area, text}
 ///|
 struct Rect {
   id : String
-  x : Int
-  y : Int
-  width : Int
-  height : Int
+  x : Int32
+  y : Int32
+  width : Int32
+  height : Int32
 }
 
 ///|
@@ -24,7 +24,7 @@ struct BorderGlyphs {
 ///|
 struct InferStats {
   boxes : Array[Rect]
-  rejected : Int
+  rejected : Int32
 }
 
 ///|
@@ -43,26 +43,27 @@ extern "js" fn js_write_file(path : String, content : String) -> String =
 fn write_file(path : String, content : String) -> String {
   js_write_file(path, content)
 }
+
 ///|
 struct RectDiff {
   id : String
-  dx : Int
-  dy : Int
-  dw : Int
-  dh : Int
-  score : Int
+  dx : Int32
+  dy : Int32
+  dw : Int32
+  dh : Int32
+  score : Int32
 }
 
 ///|
 struct DiffStats {
-  total : Int
-  matched : Int
-  total_score : Int
-  max_score : Int
-  sum_abs_dx : Int
-  sum_abs_dy : Int
-  sum_abs_dw : Int
-  sum_abs_dh : Int
+  total : Int32
+  matched : Int32
+  total_score : Int32
+  max_score : Int32
+  sum_abs_dx : Int32
+  sum_abs_dy : Int32
+  sum_abs_dw : Int32
+  sum_abs_dh : Int32
 }
 
 ///|
@@ -76,8 +77,8 @@ struct PatternReport {
 ///|
 struct Pattern {
   name : String
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   render : () -> TuiNode
   expected : Array[Rect]
 }
@@ -92,16 +93,16 @@ struct RenderResult {
 ///|
 struct OutputOptions {
   show_output : Bool
-  clip_w : Int
-  clip_h : Int
-  clip_x : Int
-  clip_y : Int
+  clip_w : Int32
+  clip_h : Int32
+  clip_x : Int32
+  clip_y : Int32
   infer_layout : Bool
   aa_labels : Bool
 }
 
 ///|
-fn abs_int(n : Int) -> Int {
+fn abs_int(n : Int32) -> Int32 {
   if n < 0 {
     -n
   } else {
@@ -116,12 +117,16 @@ fn rect_diff(pred : Rect, actual : Rect) -> RectDiff {
   let dw = actual.width - pred.width
   let dh = actual.height - pred.height
   let score = abs_int(dx) + abs_int(dy) + abs_int(dw) + abs_int(dh)
-  { id: pred.id, dx, dy, dw, dh, score }
+  { id: pred.id, dx, dy, dw, dh, score, }
 }
 
 ///|
-fn max_int(a : Int, b : Int) -> Int {
-  if a >= b { a } else { b }
+fn max_int(a : Int32, b : Int32) -> Int32 {
+  if a >= b {
+    a
+  } else {
+    b
+  }
 }
 
 ///|
@@ -173,12 +178,16 @@ fn add_stats(a : DiffStats, b : DiffStats) -> DiffStats {
 }
 
 ///|
-fn avg_int(sum : Int, total : Int) -> Int {
-  if total == 0 { 0 } else { sum / total }
+fn avg_int(sum : Int32, total : Int32) -> Int32 {
+  if total == 0 {
+    0
+  } else {
+    sum / total
+  }
 }
 
 ///|
-fn format_percent(n : Int, total : Int) -> String {
+fn format_percent(n : Int32, total : Int32) -> String {
   if total == 0 {
     "n/a"
   } else {
@@ -297,25 +306,37 @@ fn summary_block(
 
 ///|
 fn rect_label(rect : Rect) -> String {
-  rect.id + "(" +
-  rect.x.to_string() + "," +
-  rect.y.to_string() + ") " +
-  rect.width.to_string() + "x" +
+  rect.id +
+  "(" +
+  rect.x.to_string() +
+  "," +
+  rect.y.to_string() +
+  ") " +
+  rect.width.to_string() +
+  "x" +
   rect.height.to_string()
 }
 
 ///|
 fn diff_label(diff : RectDiff) -> String {
-  diff.id + " dx=" + diff.dx.to_string() +
-  " dy=" + diff.dy.to_string() +
-  " dw=" + diff.dw.to_string() +
-  " dh=" + diff.dh.to_string() +
-  " score=" + diff.score.to_string()
+  diff.id +
+  " dx=" +
+  diff.dx.to_string() +
+  " dy=" +
+  diff.dy.to_string() +
+  " dw=" +
+  diff.dw.to_string() +
+  " dh=" +
+  diff.dh.to_string() +
+  " score=" +
+  diff.score.to_string()
 }
 
 ///|
 fn join_lines(lines : Array[String]) -> String {
-  lines.iter().fold(init="", fn(acc, line) {
+  lines
+  .iter()
+  .fold(init="", fn(acc, line) {
     if acc == "" {
       line
     } else {
@@ -325,7 +346,7 @@ fn join_lines(lines : Array[String]) -> String {
 }
 
 ///|
-fn slice_line_by_width(line : String, start : Int, width : Int) -> String {
+fn slice_line_by_width(line : String, start : Int32, width : Int32) -> String {
   let chars = line.to_array()
   let out : Array[Char] = []
   let mut pos = 0
@@ -356,10 +377,10 @@ fn slice_line_by_width(line : String, start : Int, width : Int) -> String {
 ///|
 fn clip_lines(
   lines : Array[String],
-  start_row : Int,
-  rows : Int,
-  start_col : Int,
-  cols : Int,
+  start_row : Int32,
+  rows : Int32,
+  start_col : Int32,
+  cols : Int32,
 ) -> Array[String] {
   let clipped : Array[String] = []
   for i in 0..<rows {
@@ -371,7 +392,7 @@ fn clip_lines(
 }
 
 ///|
-fn parse_arg_int(s : String, default : Int) -> Int {
+fn parse_arg_int(s : String, default : Int32) -> Int32 {
   try @string.parse_int(s) catch {
     _ => default
   } noraise {
@@ -382,8 +403,8 @@ fn parse_arg_int(s : String, default : Int) -> Int {
 ///|
 fn plain_lines_from_output(
   output : String,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> Array[String] {
   let plain = @testing.strip_ansi(output)
   let chars = plain.to_array()
@@ -417,8 +438,8 @@ fn rects_from_ids(
   let rects : Array[Rect] = []
   for exp in expected {
     match map.get(exp.id) {
-      Some(rect) => rects.push({ ..rect, id: exp.id })
-      None => rects.push({ id: exp.id, x: -1, y: -1, width: 0, height: 0 })
+      Some(rect) => rects.push({ ..rect, id: exp.id, })
+      None => rects.push({ id: exp.id, x: -1, y: -1, width: 0, height: 0, })
     }
   }
   rects
@@ -428,15 +449,13 @@ fn rects_from_ids(
 fn rects_from_layout(app : @vnode.VNodeApp) -> Array[Rect] {
   let rects : Array[Rect] = []
   for hit in app.layout_rects() {
-    rects.push(
-      {
-        id: hit.id,
-        x: hit.x,
-        y: hit.y,
-        width: hit.width,
-        height: hit.height,
-      },
-    )
+    rects.push({
+      id: hit.id,
+      x: hit.x,
+      y: hit.y,
+      width: hit.width,
+      height: hit.height,
+    })
   }
   rects
 }
@@ -489,21 +508,20 @@ fn render_pattern_with_labels(
   let output = app.render_frame(node)
   let lines = plain_lines_from_output(output, pattern.width, pattern.height)
   let layout_rects = rects_from_layout(app)
-  let labeled_lines =
-    if aa_labels {
-      apply_aa_labels(lines, layout_rects, pattern.width, pattern.height)
-    } else {
-      lines
-    }
+  let labeled_lines = if aa_labels {
+    apply_aa_labels(lines, layout_rects, pattern.width, pattern.height)
+  } else {
+    lines
+  }
   let actual = rects_from_ids(layout_rects, pattern.expected)
-  { plain_lines: labeled_lines, actual_rects: actual, layout_rects }
+  { plain_lines: labeled_lines, actual_rects: actual, layout_rects, }
 }
 
 ///|
 fn to_grid(
   lines : Array[String],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> Array[Array[Char]] {
   let grid : Array[Array[Char]] = []
   for y in 0..<height {
@@ -540,8 +558,8 @@ fn label_text(rect : Rect) -> String {
 fn apply_aa_labels(
   lines : Array[String],
   rects : Array[Rect],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> Array[String] {
   let grid = to_grid(lines, width, height)
   let named = named_layout_rects(rects)
@@ -594,10 +612,10 @@ fn apply_aa_labels(
 ///|
 fn border_styles() -> Array[BorderGlyphs] {
   [
-    { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│' }, // single
-    { tl: '╭', tr: '╮', bl: '╰', br: '╯', h: '─', v: '│' }, // rounded
-    { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' }, // double
-    { tl: '+', tr: '+', bl: '+', br: '+', h: '-', v: '|' }, // ascii
+    { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│', }, // single
+    { tl: '╭', tr: '╮', bl: '╰', br: '╯', h: '─', v: '│', }, // rounded
+    { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║', }, // double
+    { tl: '+', tr: '+', bl: '+', br: '+', h: '-', v: '|', }, // ascii
   ]
 }
 
@@ -634,8 +652,8 @@ fn is_border_vertical(c : Char) -> Bool {
 ///|
 fn infer_boxes_stats(
   lines : Array[String],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> InferStats {
   let grid = to_grid(lines, width, height)
   let styles = border_styles()
@@ -649,26 +667,26 @@ fn infer_boxes_stats(
           let mut x2 = x + 1
           let mut top_ok = true
           while x2 < width && grid[y][x2] != style.tr {
-            if !(is_border_horizontal(grid[y][x2])) {
+            if !is_border_horizontal(grid[y][x2]) {
               top_ok = false
               break
             }
             x2 = x2 + 1
           }
-          if !(top_ok) || x2 >= width {
+          if !top_ok || x2 >= width {
             rejected = rejected + 1
             continue
           }
           let mut y2 = y + 1
           let mut left_ok = true
           while y2 < height && grid[y2][x] != style.bl {
-            if !(is_border_vertical(grid[y2][x])) {
+            if !is_border_vertical(grid[y2][x]) {
               left_ok = false
               break
             }
             y2 = y2 + 1
           }
-          if !(left_ok) || y2 >= height {
+          if !left_ok || y2 >= height {
             rejected = rejected + 1
             continue
           }
@@ -683,7 +701,7 @@ fn infer_boxes_stats(
           let allowed_bad = if bottom_len < 8 { 0 } else { bottom_len / 4 }
           let mut bottom_bad = 0
           for bx in (x + 1)..<x2 {
-            if !(is_border_horizontal(grid[y2][bx])) {
+            if !is_border_horizontal(grid[y2][bx]) {
               bottom_bad = bottom_bad + 1
             }
           }
@@ -693,11 +711,11 @@ fn infer_boxes_stats(
           }
           let mut right_ok = true
           for by in (y + 1)..<y2 {
-            if !(is_border_vertical(grid[by][x2])) {
+            if !is_border_vertical(grid[by][x2]) {
               right_ok = false
             }
           }
-          if !(right_ok) {
+          if !right_ok {
             rejected = rejected + 1
             continue
           }
@@ -710,7 +728,7 @@ fn infer_boxes_stats(
             Some(_) => ()
             None => {
               seen[key] = true
-              boxes.push({ id: "", x, y, width: w, height: h })
+              boxes.push({ id: "", x, y, width: w, height: h, })
             }
           }
           if w > 2 && h > 2 {
@@ -723,7 +741,13 @@ fn infer_boxes_stats(
               Some(_) => ()
               None => {
                 seen[inner_key] = true
-                boxes.push({ id: "", x: inner_x, y: inner_y, width: inner_w, height: inner_h })
+                boxes.push({
+                  id: "",
+                  x: inner_x,
+                  y: inner_y,
+                  width: inner_w,
+                  height: inner_h,
+                })
               }
             }
           }
@@ -736,13 +760,14 @@ fn infer_boxes_stats(
     Some(_) => ()
     None => {
       seen[canvas_key] = true
-      boxes.push({ id: "", x: 0, y: 0, width, height })
+      boxes.push({ id: "", x: 0, y: 0, width, height, })
     }
   }
-  { boxes, rejected }
+  { boxes, rejected, }
 }
 
 ///|
+
 ///|
 fn eval_predicted(
   pattern : Pattern,
@@ -771,19 +796,19 @@ fn eval_inferred(
   let max_mask = 1 << n
   let inf_cost = 1000000000
   let penalty = 9999
-  let dp : Array[Int] = Array::makei(max_mask, fn(_) { inf_cost })
+  let dp : Array[Int32] = Array::makei(max_mask, fn(_) { inf_cost })
   dp[0] = 0
-  let parent_mask : Array[Array[Int]] = Array::makei(m + 1, fn(_) {
+  let parent_mask : Array[Array[Int32]] = Array::makei(m + 1, fn(_) {
     Array::makei(max_mask, fn(_) { -1 })
   })
-  let parent_match : Array[Array[Int]] = Array::makei(m + 1, fn(_) {
+  let parent_match : Array[Array[Int32]] = Array::makei(m + 1, fn(_) {
     Array::makei(max_mask, fn(_) { -2 })
   })
   parent_mask[0][0] = 0
   parent_match[0][0] = -1
 
   for step in 0..<m {
-    let next_dp : Array[Int] = Array::makei(max_mask, fn(_) { inf_cost })
+    let next_dp : Array[Int32] = Array::makei(max_mask, fn(_) { inf_cost })
     for mask in 0..<max_mask {
       let cur = dp[mask]
       if cur >= inf_cost {
@@ -800,7 +825,7 @@ fn eval_inferred(
         }
         let actual = actual_rects[i]
         let pred = inferred[step]
-        let diff = rect_diff({ ..pred, id: actual.id }, actual)
+        let diff = rect_diff({ ..pred, id: actual.id, }, actual)
         let size_score = abs_int(diff.dw) + abs_int(diff.dh)
         let pos_score = abs_int(diff.dx) + abs_int(diff.dy)
         let cost = size_score * 1000 + pos_score
@@ -837,7 +862,7 @@ fn eval_inferred(
     }
   }
 
-  let matched : Array[Int] = Array::makei(n, fn(_) { -1 })
+  let matched : Array[Int32] = Array::makei(n, fn(_) { -1 })
   let mut step = m
   let mut mask = best_mask
   while step > 0 {
@@ -855,18 +880,9 @@ fn eval_inferred(
     let idx = matched[i]
     if idx >= 0 {
       let pred = inferred[idx]
-      diffs.push(rect_diff({ ..pred, id: actual.id }, actual))
+      diffs.push(rect_diff({ ..pred, id: actual.id, }, actual))
     } else {
-      diffs.push(
-        {
-          id: actual.id,
-          dx: 0,
-          dy: 0,
-          dw: 0,
-          dh: 0,
-          score: penalty,
-        },
-      )
+      diffs.push({ id: actual.id, dx: 0, dy: 0, dw: 0, dh: 0, score: penalty, })
     }
   }
   diffs
@@ -886,7 +902,7 @@ fn eval_inferred_filtered(
         ignore = true
       }
     }
-    if !(ignore) {
+    if !ignore {
       filtered.push(rect)
     }
   }
@@ -896,11 +912,19 @@ fn eval_inferred_filtered(
 ///|
 fn infer_warning(actual_rects : Array[Rect], inferred : Array[Rect]) -> Bool {
   let total = actual_rects.length()
-  if total == 0 { false } else { inferred.length() < total }
+  if total == 0 {
+    false
+  } else {
+    inferred.length() < total
+  }
 }
 
 ///|
-fn broken_score(actual_total : Int, inferred_total : Int, rejected : Int) -> Int {
+fn broken_score(
+  actual_total : Int32,
+  inferred_total : Int32,
+  rejected : Int32,
+) -> Int32 {
   let missing = if actual_total > inferred_total {
     actual_total - inferred_total
   } else {
@@ -910,7 +934,7 @@ fn broken_score(actual_total : Int, inferred_total : Int, rejected : Int) -> Int
 }
 
 ///|
-fn expected_split(width : Int, height : Int) -> Array[Rect] {
+fn expected_split(width : Int32, height : Int32) -> Array[Rect] {
   let header_h = 3
   let footer_h = 3
   let root_border = 1
@@ -922,15 +946,9 @@ fn expected_split(width : Int, height : Int) -> Array[Rect] {
   let body_h = footer_y - body_y
   let sidebar_w = 12
   [
-    { id: "root", x: 0, y: 0, width, height },
-    {
-      id: "header",
-      x: inner_x,
-      y: header_y,
-      width: inner_w,
-      height: header_h,
-    },
-    { id: "body", x: inner_x, y: body_y, width: inner_w, height: body_h },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "header", x: inner_x, y: header_y, width: inner_w, height: header_h, },
+    { id: "body", x: inner_x, y: body_y, width: inner_w, height: body_h, },
     {
       id: "sidebar",
       x: inner_x + 1,
@@ -945,18 +963,12 @@ fn expected_split(width : Int, height : Int) -> Array[Rect] {
       width: inner_w - 2 - sidebar_w,
       height: body_h - 2,
     },
-    {
-      id: "footer",
-      x: inner_x,
-      y: footer_y,
-      width: inner_w,
-      height: footer_h,
-    },
+    { id: "footer", x: inner_x, y: footer_y, width: inner_w, height: footer_h, },
   ]
 }
 
 ///|
-fn render_split(width : Int, height : Int) -> TuiNode {
+fn render_split(width : Int32, height : Int32) -> TuiNode {
   column(
     id="root",
     width=width.to_double(),
@@ -964,44 +976,18 @@ fn render_split(width : Int, height : Int) -> TuiNode {
     border="single",
     gap=0.0,
     [
-      view(
-        id="header",
-        height=3.0,
-        border="single",
-        [text("Header")],
-      ),
-      row(
-        id="body",
-        flex_grow=1.0,
-        border="single",
-        gap=0.0,
-        [
-          view(
-            id="sidebar",
-            width=12.0,
-            border="single",
-            [text("Side")],
-          ),
-          view(
-            id="content",
-            flex_grow=1.0,
-            border="single",
-            [text("Content")],
-          ),
-        ],
-      ),
-      view(
-        id="footer",
-        height=3.0,
-        border="single",
-        [text("Footer")],
-      ),
+      view(id="header", height=3.0, border="single", [text("Header")]),
+      row(id="body", flex_grow=1.0, border="single", gap=0.0, [
+        view(id="sidebar", width=12.0, border="single", [text("Side")]),
+        view(id="content", flex_grow=1.0, border="single", [text("Content")]),
+      ]),
+      view(id="footer", height=3.0, border="single", [text("Footer")]),
     ],
   )
 }
 
 ///|
-fn expected_grid(width : Int, height : Int) -> Array[Rect] {
+fn expected_grid(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let inner_w = width - root_border * 2
   let inner_h = height - root_border * 2
@@ -1009,7 +995,7 @@ fn expected_grid(width : Int, height : Int) -> Array[Rect] {
   let row_h = inner_h / 2
   let cell_w = 3
   [
-    { id: "root", x: 0, y: 0, width, height },
+    { id: "root", x: 0, y: 0, width, height, },
     {
       id: "cell-1",
       x: root_border,
@@ -1042,7 +1028,7 @@ fn expected_grid(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_grid(width : Int, height : Int) -> TuiNode {
+fn render_grid(width : Int32, height : Int32) -> TuiNode {
   grid(
     id="root",
     width=width.to_double(),
@@ -1055,41 +1041,37 @@ fn render_grid(width : Int, height : Int) -> TuiNode {
       grid_item(
         column=1,
         row=1,
-        child=
-          view(id="cell-1", border="single", [text("A")]),
+        child=view(id="cell-1", border="single", [text("A")]),
       ),
       grid_item(
         column=2,
         row=1,
-        child=
-          view(id="cell-2", border="single", [text("B")]),
+        child=view(id="cell-2", border="single", [text("B")]),
       ),
       grid_item(
         column=1,
         row=2,
-        child=
-          view(id="cell-3", border="single", [text("C")]),
+        child=view(id="cell-3", border="single", [text("C")]),
       ),
       grid_item(
         column=2,
         row=2,
-        child=
-          view(id="cell-4", border="single", [text("D")]),
+        child=view(id="cell-4", border="single", [text("D")]),
       ),
     ],
   )
 }
 
 ///|
-fn expected_mixed(width : Int, height : Int) -> Array[Rect] {
+fn expected_mixed(width : Int32, height : Int32) -> Array[Rect] {
   let gap = 1
   let left_w = 12
   let mid_w = 12
   let right_w = width - left_w - mid_w - gap * 2
   [
-    { id: "root", x: 0, y: 0, width, height },
-    { id: "rounded", x: 0, y: 0, width: left_w, height },
-    { id: "double", x: left_w + gap, y: 0, width: mid_w, height },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "rounded", x: 0, y: 0, width: left_w, height, },
+    { id: "double", x: left_w + gap, y: 0, width: mid_w, height, },
     {
       id: "ascii",
       x: left_w + gap + mid_w + gap,
@@ -1101,37 +1083,16 @@ fn expected_mixed(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_mixed(width : Int, height : Int) -> TuiNode {
-  row(
-    id="root",
-    width=width.to_double(),
-    height=height.to_double(),
-    gap=1.0,
-    [
-      view(
-        id="rounded",
-        width=12.0,
-        border="rounded",
-        [text("Round")],
-      ),
-      view(
-        id="double",
-        width=12.0,
-        border="double",
-        [text("Double")],
-      ),
-      view(
-        id="ascii",
-        flex_grow=1.0,
-        border="ascii",
-        [text("Ascii")],
-      ),
-    ],
-  )
+fn render_mixed(width : Int32, height : Int32) -> TuiNode {
+  row(id="root", width=width.to_double(), height=height.to_double(), gap=1.0, [
+    view(id="rounded", width=12.0, border="rounded", [text("Round")]),
+    view(id="double", width=12.0, border="double", [text("Double")]),
+    view(id="ascii", flex_grow=1.0, border="ascii", [text("Ascii")]),
+  ])
 }
 
 ///|
-fn expected_areas(width : Int, height : Int) -> Array[Rect] {
+fn expected_areas(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let inner_w = width - root_border * 2
   let inner_h = height - root_border * 2
@@ -1139,21 +1100,9 @@ fn expected_areas(width : Int, height : Int) -> Array[Rect] {
   let row_h = inner_h / 3
   let row2_h = inner_h / 3
   [
-    { id: "root", x: 0, y: 0, width, height },
-    {
-      id: "head",
-      x: root_border,
-      y: root_border,
-      width: 8,
-      height: 3,
-    },
-    {
-      id: "side",
-      x: root_border,
-      y: root_border + row_h,
-      width: 6,
-      height: 3,
-    },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "head", x: root_border, y: root_border, width: 8, height: 3, },
+    { id: "side", x: root_border, y: root_border + row_h, width: 6, height: 3, },
     {
       id: "main",
       x: root_border + col_w,
@@ -1172,40 +1121,24 @@ fn expected_areas(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_areas(width : Int, height : Int) -> TuiNode {
+fn render_areas(width : Int32, height : Int32) -> TuiNode {
   grid(
     id="root",
     width=width.to_double(),
     height=height.to_double(),
     border="double",
-    areas=[
-      "head head",
-      "side main",
-      "foot foot",
-    ],
+    areas=["head head", "side main", "foot foot"],
     [
-      grid_area(
-        "head",
-        view(id="head", border="ascii", [text("Header")]),
-      ),
-      grid_area(
-        "side",
-        view(id="side", border="rounded", [text("Side")]),
-      ),
-      grid_area(
-        "main",
-        view(id="main", border="single", [text("Main")]),
-      ),
-      grid_area(
-        "foot",
-        view(id="foot", border="double", [text("Footer")]),
-      ),
+      grid_area("head", view(id="head", border="ascii", [text("Header")])),
+      grid_area("side", view(id="side", border="rounded", [text("Side")])),
+      grid_area("main", view(id="main", border="single", [text("Main")])),
+      grid_area("foot", view(id="foot", border="double", [text("Footer")])),
     ],
   )
 }
 
 ///|
-fn expected_deep(width : Int, height : Int) -> Array[Rect] {
+fn expected_deep(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let outer_x = root_border
   let outer_y = root_border
@@ -1226,10 +1159,16 @@ fn expected_deep(width : Int, height : Int) -> Array[Rect] {
   let left_w = 10
   let gap = 1
   [
-    { id: "root", x: 0, y: 0, width, height },
-    { id: "outer", x: outer_x, y: outer_y, width: outer_w, height: outer_h },
-    { id: "row", x: row_x, y: row_y, width: row_w, height: row_h },
-    { id: "left", x: row_content_x, y: row_content_y, width: left_w, height: 3 },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "outer", x: outer_x, y: outer_y, width: outer_w, height: outer_h, },
+    { id: "row", x: row_x, y: row_y, width: row_w, height: row_h, },
+    {
+      id: "left",
+      x: row_content_x,
+      y: row_content_y,
+      width: left_w,
+      height: 3,
+    },
     {
       id: "right",
       x: row_content_x + left_w + gap,
@@ -1248,7 +1187,7 @@ fn expected_deep(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_deep(width : Int, height : Int) -> TuiNode {
+fn render_deep(width : Int32, height : Int32) -> TuiNode {
   view(
     id="root",
     width=width.to_double(),
@@ -1262,38 +1201,13 @@ fn render_deep(width : Int, height : Int) -> TuiNode {
         border="double",
         padding=1.0,
         [
-          column(
-            gap=1.0,
-            [
-              row(
-                id="row",
-                height=7.0,
-                border="rounded",
-                padding=1.0,
-                gap=1.0,
-                [
-                  view(
-                    id="left",
-                    width=10.0,
-                    border="double",
-                    [text("L")],
-                  ),
-                  view(
-                    id="right",
-                    flex_grow=1.0,
-                    border="single",
-                    [text("R")],
-                  ),
-                ],
-              ),
-              view(
-                id="bottom",
-                height=4.0,
-                border="single",
-                [text("Bottom")],
-              ),
-            ],
-          ),
+          column(gap=1.0, [
+            row(id="row", height=7.0, border="rounded", padding=1.0, gap=1.0, [
+              view(id="left", width=10.0, border="double", [text("L")]),
+              view(id="right", flex_grow=1.0, border="single", [text("R")]),
+            ]),
+            view(id="bottom", height=4.0, border="single", [text("Bottom")]),
+          ]),
         ],
       ),
     ],
@@ -1301,7 +1215,7 @@ fn render_deep(width : Int, height : Int) -> TuiNode {
 }
 
 ///|
-fn expected_asym(width : Int, height : Int) -> Array[Rect] {
+fn expected_asym(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let main_x = root_border
   let main_y = root_border
@@ -1322,10 +1236,22 @@ fn expected_asym(width : Int, height : Int) -> Array[Rect] {
   let top_h = 3
   let bottom_h = right_inner_h - top_h - 1
   [
-    { id: "root", x: 0, y: 0, width, height },
-    { id: "main", x: main_x, y: main_y, width: main_w, height: main_h },
-    { id: "left", x: main_content_x, y: main_content_y, width: left_w, height: main_content_h },
-    { id: "right", x: right_x, y: right_y, width: right_w, height: main_content_h },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "main", x: main_x, y: main_y, width: main_w, height: main_h, },
+    {
+      id: "left",
+      x: main_content_x,
+      y: main_content_y,
+      width: left_w,
+      height: main_content_h,
+    },
+    {
+      id: "right",
+      x: right_x,
+      y: right_y,
+      width: right_w,
+      height: main_content_h,
+    },
     {
       id: "top",
       x: right_inner_x,
@@ -1344,7 +1270,7 @@ fn expected_asym(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_asym(width : Int, height : Int) -> TuiNode {
+fn render_asym(width : Int32, height : Int32) -> TuiNode {
   view(
     id="root",
     width=width.to_double(),
@@ -1357,36 +1283,13 @@ fn render_asym(width : Int, height : Int) -> TuiNode {
         height=(height - 2).to_double(),
         border="single",
         [
-          view(
-            id="left",
-            width=14.0,
-            border="double",
-            [text("Left")],
-          ),
-          view(
-            id="right",
-            flex_grow=1.0,
-            border="rounded",
-            [
-              column(
-                gap=1.0,
-                [
-                  view(
-                    id="top",
-                    height=3.0,
-                    border="single",
-                    [text("Top")],
-                  ),
-                  view(
-                    id="bottom",
-                    flex_grow=1.0,
-                    border="single",
-                    [text("Bottom")],
-                  ),
-                ],
-              ),
-            ],
-          ),
+          view(id="left", width=14.0, border="double", [text("Left")]),
+          view(id="right", flex_grow=1.0, border="rounded", [
+            column(gap=1.0, [
+              view(id="top", height=3.0, border="single", [text("Top")]),
+              view(id="bottom", flex_grow=1.0, border="single", [text("Bottom")]),
+            ]),
+          ]),
         ],
       ),
     ],
@@ -1394,7 +1297,7 @@ fn render_asym(width : Int, height : Int) -> TuiNode {
 }
 
 ///|
-fn expected_grid_mix(width : Int, height : Int) -> Array[Rect] {
+fn expected_grid_mix(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let inner_w = width - root_border * 2
   let inner_h = height - root_border * 2
@@ -1406,24 +1309,30 @@ fn expected_grid_mix(width : Int, height : Int) -> Array[Rect] {
   let cell3_w = 5
   let cell4_w = 29
   [
-    { id: "root", x: 0, y: 0, width, height },
-    { id: "cell-1", x: 1, y: 1, width: cell1_w, height: cell_h },
-    { id: "cell-2", x: 1 + col_w, y: 1, width: cell2_w, height: cell_h },
-    { id: "cell-3", x: 1, y: 1 + cell_h, width: cell3_w, height: cell_h },
-    { id: "cell-4", x: 1 + col_w, y: 1 + cell_h, width: cell4_w, height: cell_h },
-    { id: "c1-row", x: 2, y: 2, width: 16, height: 5 },
-    { id: "c1-left", x: 3, y: 3, width: 10, height: 3 },
-    { id: "c1-right", x: 14, y: 3, width: 3, height: 3 },
-    { id: "c2-inner", x: 1 + col_w + 1, y: 2, width: 3, height: 5 },
-    { id: "c3-inner", x: 2, y: 1 + cell_h + 1, width: 3, height: 5 },
-    { id: "c4-row", x: 1 + col_w + 1, y: 1 + cell_h + 1, width: 27, height: 5 },
-    { id: "c4-a", x: 1 + col_w + 2, y: 1 + cell_h + 2, width: 12, height: 3 },
-    { id: "c4-b", x: 1 + col_w + 15, y: 1 + cell_h + 2, width: 12, height: 3 },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "cell-1", x: 1, y: 1, width: cell1_w, height: cell_h, },
+    { id: "cell-2", x: 1 + col_w, y: 1, width: cell2_w, height: cell_h, },
+    { id: "cell-3", x: 1, y: 1 + cell_h, width: cell3_w, height: cell_h, },
+    {
+      id: "cell-4",
+      x: 1 + col_w,
+      y: 1 + cell_h,
+      width: cell4_w,
+      height: cell_h,
+    },
+    { id: "c1-row", x: 2, y: 2, width: 16, height: 5, },
+    { id: "c1-left", x: 3, y: 3, width: 10, height: 3, },
+    { id: "c1-right", x: 14, y: 3, width: 3, height: 3, },
+    { id: "c2-inner", x: 1 + col_w + 1, y: 2, width: 3, height: 5, },
+    { id: "c3-inner", x: 2, y: 1 + cell_h + 1, width: 3, height: 5, },
+    { id: "c4-row", x: 1 + col_w + 1, y: 1 + cell_h + 1, width: 27, height: 5, },
+    { id: "c4-a", x: 1 + col_w + 2, y: 1 + cell_h + 2, width: 12, height: 3, },
+    { id: "c4-b", x: 1 + col_w + 15, y: 1 + cell_h + 2, width: 12, height: 3, },
   ]
 }
 
 ///|
-fn render_grid_mix(width : Int, height : Int) -> TuiNode {
+fn render_grid_mix(width : Int32, height : Int32) -> TuiNode {
   grid(
     id="root",
     width=width.to_double(),
@@ -1436,105 +1345,43 @@ fn render_grid_mix(width : Int, height : Int) -> TuiNode {
       grid_item(
         column=1,
         row=1,
-        child=
-          view(
-            id="cell-1",
-            border="single",
-            [
-              row(
-                id="c1-row",
-                height=5.0,
-                border="rounded",
-                gap=1.0,
-                [
-                  view(
-                    id="c1-left",
-                    width=10.0,
-                    border="double",
-                    [text("A")],
-                  ),
-                  view(
-                    id="c1-right",
-                    flex_grow=1.0,
-                    border="single",
-                    [text("B")],
-                  ),
-                ],
-              ),
-            ],
-          ),
+        child=view(id="cell-1", border="single", [
+          row(id="c1-row", height=5.0, border="rounded", gap=1.0, [
+            view(id="c1-left", width=10.0, border="double", [text("A")]),
+            view(id="c1-right", flex_grow=1.0, border="single", [text("B")]),
+          ]),
+        ]),
       ),
       grid_item(
         column=2,
         row=1,
-        child=
-          view(
-            id="cell-2",
-            border="single",
-            [
-              view(
-                id="c2-inner",
-                height=5.0,
-                border="double",
-                [text("C")],
-              ),
-            ],
-          ),
+        child=view(id="cell-2", border="single", [
+          view(id="c2-inner", height=5.0, border="double", [text("C")]),
+        ]),
       ),
       grid_item(
         column=1,
         row=2,
-        child=
-          view(
-            id="cell-3",
-            border="single",
-            [
-              view(
-                id="c3-inner",
-                height=5.0,
-                border="rounded",
-                [text("D")],
-              ),
-            ],
-          ),
+        child=view(id="cell-3", border="single", [
+          view(id="c3-inner", height=5.0, border="rounded", [text("D")]),
+        ]),
       ),
       grid_item(
         column=2,
         row=2,
-        child=
-          view(
-            id="cell-4",
-            border="single",
-            [
-              row(
-                id="c4-row",
-                height=5.0,
-                border="single",
-                gap=1.0,
-                [
-                  view(
-                    id="c4-a",
-                    width=12.0,
-                    border="double",
-                    [text("E")],
-                  ),
-                  view(
-                    id="c4-b",
-                    width=12.0,
-                    border="rounded",
-                    [text("F")],
-                  ),
-                ],
-              ),
-            ],
-          ),
+        child=view(id="cell-4", border="single", [
+          row(id="c4-row", height=5.0, border="single", gap=1.0, [
+            view(id="c4-a", width=12.0, border="double", [text("E")]),
+            view(id="c4-b", width=12.0, border="rounded", [text("F")]),
+          ]),
+        ]),
       ),
     ],
   )
 }
 
 ///|
-fn expected_p5_menu(width : Int, height : Int) -> Array[Rect] {
+fn expected_p5_menu(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let inner_x = root_border
   let inner_y = root_border
@@ -1558,12 +1405,36 @@ fn expected_p5_menu(width : Int, height : Int) -> Array[Rect] {
   let detail_inner_h = detail_h - 2 - 2
   let info_h = detail_inner_h - status_h - 1
   [
-    { id: "menu-root", x: 0, y: 0, width, height },
-    { id: "menu-header", x: inner_x, y: inner_y, width: inner_w, height: header_h },
-    { id: "menu-body", x: body_x, y: body_y, width: inner_w, height: body_h },
-    { id: "menu-list", x: body_x + 1, y: body_y + 1, width: list_w, height: body_h - 2 },
-    { id: "menu-detail", x: detail_x, y: detail_y, width: detail_w, height: detail_h },
-    { id: "menu-status", x: detail_inner_x, y: detail_inner_y, width: detail_inner_w, height: status_h },
+    { id: "menu-root", x: 0, y: 0, width, height, },
+    {
+      id: "menu-header",
+      x: inner_x,
+      y: inner_y,
+      width: inner_w,
+      height: header_h,
+    },
+    { id: "menu-body", x: body_x, y: body_y, width: inner_w, height: body_h, },
+    {
+      id: "menu-list",
+      x: body_x + 1,
+      y: body_y + 1,
+      width: list_w,
+      height: body_h - 2,
+    },
+    {
+      id: "menu-detail",
+      x: detail_x,
+      y: detail_y,
+      width: detail_w,
+      height: detail_h,
+    },
+    {
+      id: "menu-status",
+      x: detail_inner_x,
+      y: detail_inner_y,
+      width: detail_inner_w,
+      height: status_h,
+    },
     {
       id: "menu-info",
       x: detail_inner_x,
@@ -1571,24 +1442,23 @@ fn expected_p5_menu(width : Int, height : Int) -> Array[Rect] {
       width: detail_inner_w,
       height: info_h,
     },
-    { id: "menu-footer", x: inner_x, y: footer_y, width: inner_w, height: footer_h },
+    {
+      id: "menu-footer",
+      x: inner_x,
+      y: footer_y,
+      width: inner_w,
+      height: footer_h,
+    },
   ]
 }
 
 ///|
-fn render_p5_menu(width : Int, height : Int) -> TuiNode {
+fn render_p5_menu(width : Int32, height : Int32) -> TuiNode {
   let header_h = 12
   let footer_h = 8
   let body_h = height - 2 - header_h - footer_h
   let detail_inner_h = body_h - 6
-  let items = [
-    "Status",
-    "Persona",
-    "Skills",
-    "Items",
-    "Confidant",
-    "Save",
-  ]
+  let items = ["Status", "Persona", "Skills", "Items", "Confidant", "Save"]
   let selected = 2
   let list_nodes : Array[TuiNode] = []
   for i, item in items {
@@ -1618,69 +1488,40 @@ fn render_p5_menu(width : Int, height : Int) -> TuiNode {
     height=height.to_double(),
     border="single",
     [
-      column(
-        height=(height - 2).to_double(),
-        [
+      column(height=(height - 2).to_double(), [
+        view(id="menu-header", height=header_h.to_double(), border="double", [
+          text(header_text, fg="white"),
+        ]),
+        row(id="menu-body", height=body_h.to_double(), border="single", [
           view(
-            id="menu-header",
-            height=header_h.to_double(),
+            id="menu-list",
+            width=120.0,
             border="double",
-            [text(header_text, fg="white")],
+            padding=1.0,
+            list_nodes,
           ),
-          row(
-            id="menu-body",
-            height=body_h.to_double(),
-            border="single",
-            [
+          view(id="menu-detail", flex_grow=1.0, border="single", padding=1.0, [
+            column(gap=1.0, height=detail_inner_h.to_double(), [
               view(
-                id="menu-list",
-                width=120.0,
-                border="double",
-                padding=1.0,
-                list_nodes,
-              ),
-              view(
-                id="menu-detail",
-                flex_grow=1.0,
+                id="menu-status",
+                height=120.0,
                 border="single",
-                padding=1.0,
-                [
-                  column(
-                    gap=1.0,
-                    height=detail_inner_h.to_double(),
-                    [
-                      view(
-                        id="menu-status",
-                        height=120.0,
-                        border="single",
-                        status_lines,
-                      ),
-                      view(
-                        id="menu-info",
-                        flex_grow=1.0,
-                        border="single",
-                        info_lines,
-                      ),
-                    ],
-                  ),
-                ],
+                status_lines,
               ),
-            ],
-          ),
-          view(
-            id="menu-footer",
-            height=8.0,
-            border="single",
-            [text(footer_text, fg="rgb(120,120,120)")],
-          ),
-        ],
-      ),
+              view(id="menu-info", flex_grow=1.0, border="single", info_lines),
+            ]),
+          ]),
+        ]),
+        view(id="menu-footer", height=8.0, border="single", [
+          text(footer_text, fg="rgb(120,120,120)"),
+        ]),
+      ]),
     ],
   )
 }
 
 ///|
-fn expected_p5_battle(width : Int, height : Int) -> Array[Rect] {
+fn expected_p5_battle(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let inner_x = root_border
   let inner_y = root_border
@@ -1693,11 +1534,35 @@ fn expected_p5_battle(width : Int, height : Int) -> Array[Rect] {
   let cmd_w = 140
   let party_w = inner_w - cmd_w
   [
-    { id: "battle-root", x: 0, y: 0, width, height },
-    { id: "battle-enemy", x: inner_x, y: inner_y, width: inner_w, height: enemy_h },
-    { id: "battle-log", x: inner_x, y: inner_y + enemy_h, width: inner_w, height: mid_h },
-    { id: "battle-bottom", x: inner_x, y: bottom_y, width: inner_w, height: bottom_h },
-    { id: "battle-commands", x: inner_x + 1, y: bottom_y + 1, width: cmd_w, height: bottom_h - 2 },
+    { id: "battle-root", x: 0, y: 0, width, height, },
+    {
+      id: "battle-enemy",
+      x: inner_x,
+      y: inner_y,
+      width: inner_w,
+      height: enemy_h,
+    },
+    {
+      id: "battle-log",
+      x: inner_x,
+      y: inner_y + enemy_h,
+      width: inner_w,
+      height: mid_h,
+    },
+    {
+      id: "battle-bottom",
+      x: inner_x,
+      y: bottom_y,
+      width: inner_w,
+      height: bottom_h,
+    },
+    {
+      id: "battle-commands",
+      x: inner_x + 1,
+      y: bottom_y + 1,
+      width: cmd_w,
+      height: bottom_h - 2,
+    },
     {
       id: "battle-party",
       x: inner_x + 1 + cmd_w,
@@ -1709,7 +1574,7 @@ fn expected_p5_battle(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_p5_battle(width : Int, height : Int) -> TuiNode {
+fn render_p5_battle(width : Int32, height : Int32) -> TuiNode {
   let enemy_name = "SHADOW: BLOOD CURSE"
   let hp_bar = "[##########......]  120/180"
   let log_lines : Array[TuiNode] = [
@@ -1737,54 +1602,36 @@ fn render_p5_battle(width : Int, height : Int) -> TuiNode {
     height=height.to_double(),
     border="single",
     [
-      column(
-        height=(height - 2).to_double(),
-        [
+      column(height=(height - 2).to_double(), [
+        view(id="battle-enemy", height=60.0, border="double", [
+          text(enemy_name, fg="white"),
+          text(hp_bar, fg="white"),
+          text("Status: Shock", fg="rgb(200,40,40)"),
+        ]),
+        view(id="battle-log", flex_grow=1.0, border="single", log_lines),
+        row(id="battle-bottom", height=120.0, border="single", [
           view(
-            id="battle-enemy",
-            height=60.0,
+            id="battle-commands",
+            width=140.0,
             border="double",
-            [
-              text(enemy_name, fg="white"),
-              text(hp_bar, fg="white"),
-              text("Status: Shock", fg="rgb(200,40,40)"),
-            ],
+            padding=1.0,
+            commands,
           ),
           view(
-            id="battle-log",
+            id="battle-party",
             flex_grow=1.0,
             border="single",
-            log_lines,
+            padding=1.0,
+            party,
           ),
-          row(
-            id="battle-bottom",
-            height=120.0,
-            border="single",
-            [
-              view(
-                id="battle-commands",
-                width=140.0,
-                border="double",
-                padding=1.0,
-                commands,
-              ),
-              view(
-                id="battle-party",
-                flex_grow=1.0,
-                border="single",
-                padding=1.0,
-                party,
-              ),
-            ],
-          ),
-        ],
-      ),
+        ]),
+      ]),
     ],
   )
 }
 
 ///|
-fn expected_padding_gap(width : Int, height : Int) -> Array[Rect] {
+fn expected_padding_gap(width : Int32, height : Int32) -> Array[Rect] {
   let root_border = 1
   let pad = 1
   let gap = 1
@@ -1795,8 +1642,8 @@ fn expected_padding_gap(width : Int, height : Int) -> Array[Rect] {
   let inner_pad = 1
   let left_w = 10
   [
-    { id: "root", x: 0, y: 0, width, height },
-    { id: "row", x: row_x, y: row_y, width: row_w, height: row_h },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "row", x: row_x, y: row_y, width: row_w, height: row_h, },
     {
       id: "left",
       x: row_x + 1 + inner_pad,
@@ -1815,7 +1662,7 @@ fn expected_padding_gap(width : Int, height : Int) -> Array[Rect] {
 }
 
 ///|
-fn render_padding_gap(width : Int, height : Int) -> TuiNode {
+fn render_padding_gap(width : Int32, height : Int32) -> TuiNode {
   column(
     id="root",
     width=width.to_double(),
@@ -1824,41 +1671,24 @@ fn render_padding_gap(width : Int, height : Int) -> TuiNode {
     padding=1.0,
     gap=1.0,
     [
-      row(
-        id="row",
-        flex_grow=1.0,
-        border="rounded",
-        padding=1.0,
-        gap=1.0,
-        [
-          view(
-            id="left",
-            width=10.0,
-            border="double",
-            [text("Left")],
-          ),
-          view(
-            id="right",
-            flex_grow=1.0,
-            border="single",
-            [text("Right")],
-          ),
-        ],
-      ),
+      row(id="row", flex_grow=1.0, border="rounded", padding=1.0, gap=1.0, [
+        view(id="left", width=10.0, border="double", [text("Left")]),
+        view(id="right", flex_grow=1.0, border="single", [text("Right")]),
+      ]),
     ],
   )
 }
 
 ///|
-fn expected_overflow(width : Int, height : Int) -> Array[Rect] {
+fn expected_overflow(width : Int32, height : Int32) -> Array[Rect] {
   [
-    { id: "root", x: 0, y: 0, width, height },
-    { id: "body", x: 0, y: 0, width, height },
+    { id: "root", x: 0, y: 0, width, height, },
+    { id: "body", x: 0, y: 0, width, height, },
   ]
 }
 
 ///|
-fn render_overflow(width : Int, height : Int) -> TuiNode {
+fn render_overflow(width : Int32, height : Int32) -> TuiNode {
   let lines : Array[TuiNode] = []
   for i in 0..<10 {
     lines.push(text("Line " + i.to_string()))
@@ -1868,13 +1698,7 @@ fn render_overflow(width : Int, height : Int) -> TuiNode {
     width=width.to_double(),
     height=height.to_double(),
     border="single",
-    [
-      column(
-        id="body",
-        height=(height - 2).to_double(),
-        lines,
-      ),
-    ],
+    [column(id="body", height=(height - 2).to_double(), lines)],
   )
 }
 
@@ -2020,18 +1844,17 @@ fn run_pattern(pattern : Pattern, out_opts : OutputOptions) -> PatternReport {
   )
   let rendered = render_pattern_with_labels(pattern, out_opts.aa_labels)
   if out_opts.show_output {
-    let lines =
-      if out_opts.clip_w > 0 && out_opts.clip_h > 0 {
-        clip_lines(
-          rendered.plain_lines,
-          out_opts.clip_y,
-          out_opts.clip_h,
-          out_opts.clip_x,
-          out_opts.clip_w,
-        )
-      } else {
-        rendered.plain_lines
-      }
+    let lines = if out_opts.clip_w > 0 && out_opts.clip_h > 0 {
+      clip_lines(
+        rendered.plain_lines,
+        out_opts.clip_y,
+        out_opts.clip_h,
+        out_opts.clip_x,
+        out_opts.clip_w,
+      )
+    } else {
+      rendered.plain_lines
+    }
     println("[output]")
     println(join_lines(lines))
     println("")
@@ -2045,12 +1868,11 @@ fn run_pattern(pattern : Pattern, out_opts : OutputOptions) -> PatternReport {
     pattern.width,
     pattern.height,
   )
-  let inferred =
-    if out_opts.infer_layout {
-      rendered.layout_rects
-    } else {
-      stats.boxes
-    }
+  let inferred = if out_opts.infer_layout {
+    rendered.layout_rects
+  } else {
+    stats.boxes
+  }
   let inferred_diffs = eval_inferred(rendered.actual_rects, inferred)
   let inferred_filtered = eval_inferred_filtered(
     rendered.actual_rects,
@@ -2066,8 +1888,11 @@ fn run_pattern(pattern : Pattern, out_opts : OutputOptions) -> PatternReport {
   } else {
     let actual_total = rendered.actual_rects.length()
     let inferred_total = inferred.length()
-    let missing =
-      if actual_total > inferred_total { actual_total - inferred_total } else { 0 }
+    let missing = if actual_total > inferred_total {
+      actual_total - inferred_total
+    } else {
+      0
+    }
     let broken = broken_score(actual_total, inferred_total, stats.rejected)
     println(
       "[eval-2c broken] missing=" +
@@ -2158,7 +1983,11 @@ fn snapshot_eval1_p5(path : String) -> Unit {
 }
 
 ///|
-fn snapshot_layout(path : String, list : Array[Pattern], label : String) -> Unit {
+fn snapshot_layout(
+  path : String,
+  list : Array[Pattern],
+  label : String,
+) -> Unit {
   let sb = StringBuilder()
   sb.write_string("# layout snapshot" + label + "\n\n")
   for pattern in list {
@@ -2180,32 +2009,26 @@ fn run_scroll_ui() -> Unit {
   let offset = Ref(0)
 
   let (app, cleanup) = @vnode.init_vnode_terminal(
-    initial_width,
-    initial_height,
-    @io.print_raw,
+    initial_width, initial_height, @io.print_raw,
   )
 
-  fn max_offset() -> Int { scroll_max_offset(lines, height.val) }
+  fn max_offset() -> Int32 {
+    scroll_max_offset(lines, height.val)
+  }
 
-  fn clamp_offset(next : Int) -> Int {
+  fn clamp_offset(next : Int32) -> Int32 {
     clamp_scroll_offset(next, max_offset())
   }
 
   fn render_ui() -> TuiNode {
-    render_scroll_node(
-      width.val,
-      height.val,
-      offset.val,
-      lines,
-      max_offset(),
-    )
+    render_scroll_node(width.val, height.val, offset.val, lines, max_offset())
   }
 
   fn do_render() -> Unit {
     @io.print_raw(app.render_frame(render_ui()))
   }
 
-  fn update_offset(next : Int, force : Bool) -> Unit {
+  fn update_offset(next : Int32, force : Bool) -> Unit {
     let v = clamp_offset(next)
     if force || v != offset.val {
       offset.val = v
@@ -2213,7 +2036,7 @@ fn run_scroll_ui() -> Unit {
     }
   }
 
-  fn handle_resize(new_width : Int, new_height : Int) -> Unit {
+  fn handle_resize(new_width : Int32, new_height : Int32) -> Unit {
     width.val = new_width
     height.val = new_height
     app.resize(new_width, new_height)
@@ -2266,19 +2089,27 @@ fn run_scroll_ui() -> Unit {
 }
 
 ///|
-fn scroll_list_height(height : Int) -> Int {
+fn scroll_list_height(height : Int32) -> Int32 {
   let h = height - 3
-  if h < 1 { 1 } else { h }
+  if h < 1 {
+    1
+  } else {
+    h
+  }
 }
 
 ///|
-fn scroll_max_offset(lines : Array[String], height : Int) -> Int {
+fn scroll_max_offset(lines : Array[String], height : Int32) -> Int32 {
   let max = lines.length() - scroll_list_height(height)
-  if max < 0 { 0 } else { max }
+  if max < 0 {
+    0
+  } else {
+    max
+  }
 }
 
 ///|
-fn clamp_scroll_offset(next : Int, max : Int) -> Int {
+fn clamp_scroll_offset(next : Int32, max : Int32) -> Int32 {
   if next < 0 {
     0
   } else if next > max {
@@ -2290,11 +2121,11 @@ fn clamp_scroll_offset(next : Int, max : Int) -> Int {
 
 ///|
 fn render_scroll_node(
-  width : Int,
-  height : Int,
-  offset : Int,
+  width : Int32,
+  height : Int32,
+  offset : Int32,
   lines : Array[String],
-  max_offset : Int,
+  max_offset : Int32,
 ) -> TuiNode {
   let list_h = scroll_list_height(height)
   let start = offset
@@ -2316,27 +2147,19 @@ fn render_scroll_node(
     height=height.to_double(),
     border="single",
     [
-      column(
-        id="container",
-        height=(height - 2).to_double(),
-        [
-          view(id="list", flex_grow=1.0, items),
-          view(
-            id="status",
-            height=1.0,
-            [text(status, fg="rgb(120,120,120)")],
-          ),
-        ],
-      ),
+      column(id="container", height=(height - 2).to_double(), [
+        view(id="list", flex_grow=1.0, items),
+        view(id="status", height=1.0, [text(status, fg="rgb(120,120,120)")]),
+      ]),
     ],
   )
 }
 
 ///|
 fn render_scroll_snapshot(
-  width : Int,
-  height : Int,
-  offset : Int,
+  width : Int32,
+  height : Int32,
+  offset : Int32,
   lines : Array[String],
 ) -> Array[String] {
   let app = @vnode.VNodeApp::new(width, height)
@@ -2347,7 +2170,7 @@ fn render_scroll_snapshot(
 }
 
 ///|
-fn display_width(s : String) -> Int {
+fn display_width(s : String) -> Int32 {
   let mut w = 0
   for c in s {
     w = w + @core.char_display_width(c)
@@ -2356,7 +2179,7 @@ fn display_width(s : String) -> Int {
 }
 
 ///|
-fn pad_right(s : String, width : Int) -> String {
+fn pad_right(s : String, width : Int32) -> String {
   let w = display_width(s)
   if w >= width {
     s
@@ -2366,7 +2189,7 @@ fn pad_right(s : String, width : Int) -> String {
 }
 
 ///|
-fn pad_left_int(n : Int, width : Int) -> String {
+fn pad_left_int(n : Int32, width : Int32) -> String {
   let s = n.to_string()
   if s.length() >= width {
     s
@@ -2377,17 +2200,13 @@ fn pad_left_int(n : Int, width : Int) -> String {
 
 ///|
 fn format_snapshot_block(
-  width : Int,
-  height : Int,
-  offset : Int,
+  width : Int32,
+  height : Int32,
+  offset : Int32,
   lines : Array[String],
 ) -> String {
   let max_row = offset + height - 1
-  let row_digits = if max_row < 10 {
-    2
-  } else {
-    max_row.to_string().length()
-  }
+  let row_digits = if max_row < 10 { 2 } else { max_row.to_string().length() }
   let sb = StringBuilder()
   let header = "==== offset " +
     offset.to_string() +
@@ -2419,9 +2238,9 @@ fn snapshot_scroll(path : String) -> Unit {
     lines.push("Line " + i.to_string() + " - lorem ipsum dolor sit amet")
   }
   let max_off = scroll_max_offset(lines, height)
-  let candidates : Array[Int] = [0, 1, 3, 10, max_off / 2, max_off]
-  let seen : Map[Int, Bool] = Map([])
-  let offsets : Array[Int] = []
+  let candidates : Array[Int32] = [0, 1, 3, 10, max_off / 2, max_off]
+  let seen : Map[Int32, Bool] = Map([])
+  let offsets : Array[Int32] = []
   for c in candidates {
     let v = clamp_scroll_offset(c, max_off)
     match seen.get(v) {
@@ -2435,11 +2254,7 @@ fn snapshot_scroll(path : String) -> Unit {
 
   let sb = StringBuilder()
   sb.write_string(
-    "# scroll snapshot " +
-    width.to_string() +
-    "x" +
-    height.to_string() +
-    "\n\n",
+    "# scroll snapshot " + width.to_string() + "x" + height.to_string() + "\n\n",
   )
   for off in offsets {
     let lines = render_scroll_snapshot(width, height, off, lines)
@@ -2588,15 +2403,20 @@ fn main {
       reports.push(run_pattern(pattern, out_opts))
     }
     if summary {
-      let eval2_label =
-        if infer_layout {
-          "eval-2 inferred->actual (layout_rects)"
-        } else {
-          "eval-2 inferred->actual (ascii)"
-        }
-      println(summary_block("eval-1 predicted->actual", reports, fn(r) { r.eval1 }))
+      let eval2_label = if infer_layout {
+        "eval-2 inferred->actual (layout_rects)"
+      } else {
+        "eval-2 inferred->actual (ascii)"
+      }
+      println(
+        summary_block("eval-1 predicted->actual", reports, fn(r) { r.eval1 }),
+      )
       println(summary_block(eval2_label, reports, fn(r) { r.eval2 }))
-      println(summary_block("eval-2b inferred->actual (no root)", reports, fn(r) { r.eval2b }))
+      println(
+        summary_block("eval-2b inferred->actual (no root)", reports, fn(r) {
+          r.eval2b
+        }),
+      )
     }
   }
 }

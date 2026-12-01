@@ -19,19 +19,20 @@ pub fn AccordionState::is_expanded(Self, String) -> Bool
 pub fn AccordionState::new(allow_multiple? : Bool) -> Self
 pub fn AccordionState::toggle(Self, String) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ButtonState {
   Default
   Hovered
   Focused
   Pressed
   Disabled
-} derive(Eq, @debug.Debug)
+}
 pub fn ButtonState::is_interactive(Self) -> Bool
 pub impl Show for ButtonState
 
 pub(all) struct FocusNav {
   ids : Array[String]
-  current_index : Int
+  current_index : Int32
 }
 pub fn FocusNav::current(Self) -> String
 pub fn FocusNav::focus_id(Self, String) -> Self
@@ -41,16 +42,16 @@ pub fn FocusNav::next(Self) -> Self
 pub fn FocusNav::prev(Self) -> Self
 
 pub(all) struct GridSelectState {
-  columns : Int
-  selected : Int
-  total : Int
+  columns : Int32
+  selected : Int32
+  total : Int32
 }
 pub fn GridSelectState::move_down(Self) -> Self
 pub fn GridSelectState::move_left(Self) -> Self
 pub fn GridSelectState::move_right(Self) -> Self
 pub fn GridSelectState::move_up(Self) -> Self
-pub fn GridSelectState::new(Int, Int, selected? : Int) -> Self
-pub fn GridSelectState::position(Self) -> (Int, Int)
+pub fn GridSelectState::new(Int32, Int32, selected? : Int32) -> Self
+pub fn GridSelectState::position(Self) -> (Int32, Int32)
 
 pub(all) enum InputState {
   Idle

@@ -11,7 +11,7 @@ fn lines_contain(lines : Array[String], needle : String) -> Bool {
 ///|
 test "completion_popup_metrics respects max_items and more indicator" {
   let items : Array[String] = ["alpha", "beta", "gamma", "delta"]
-  let (width, height) = completion_popup_metrics(
+  let (width, height) = @components.completion_popup_metrics(
     items,
     fn(item) { item },
     max_items=2,
@@ -32,7 +32,7 @@ test "completion_popup_metrics respects max_items and more indicator" {
 
 ///|
 test "completion_popup_rect clamps above and right edge" {
-  let rect = completion_popup_rect(8, 9, 1, 10, 10, 4, 3)
+  let rect = @components.completion_popup_rect(8, 9, 1, 10, 10, 4, 3)
   assert_true(rect.row == 5)
   assert_true(rect.col == 6)
 }
@@ -40,7 +40,7 @@ test "completion_popup_rect clamps above and right edge" {
 ///|
 test "completion_popup_list_nodes builds items and more row" {
   let items : Array[String] = ["a", "b", "c"]
-  let nodes = completion_popup_list_nodes(
+  let nodes = @components.completion_popup_list_nodes(
     items,
     1,
     6,
@@ -67,7 +67,7 @@ test "completion_popup_list_nodes builds items and more row" {
 ///|
 test "completion_popup_node sets a11y label and selected state" {
   let items : Array[String] = ["alpha", "beta"]
-  let node = completion_popup_node(
+  let node = @components.completion_popup_node(
     items,
     fn(item) { item },
     1,
@@ -84,7 +84,7 @@ test "completion_popup_node sets a11y label and selected state" {
 test "completion_popup_rect_directed Below places below anchor" {
   // viewport 20 rows, anchor at row 5, height 1, popup height 3
   // space below = 20 - 6 = 14, plenty of room
-  let (rect, dir) = completion_popup_rect_directed(
+  let (rect, dir) = @components.completion_popup_rect_directed(
     5,
     0,
     1,
@@ -92,16 +92,16 @@ test "completion_popup_rect_directed Below places below anchor" {
     20,
     10,
     3,
-    direction=PopupDirection::Below,
+    direction=@components.PopupDirection::Below,
   )
   assert_true(rect.row == 6)
-  guard! dir is PopupDirection::Below
+  guard! dir is @components.PopupDirection::Below
 }
 
 ///|
 test "completion_popup_rect_directed Above places above anchor" {
   // anchor at row 10, popup height 3 → above = 10 - 3 = 7
-  let (rect, dir) = completion_popup_rect_directed(
+  let (rect, dir) = @components.completion_popup_rect_directed(
     10,
     0,
     1,
@@ -109,17 +109,17 @@ test "completion_popup_rect_directed Above places above anchor" {
     20,
     10,
     3,
-    direction=PopupDirection::Above,
+    direction=@components.PopupDirection::Above,
   )
   assert_true(rect.row == 7)
-  guard! dir is PopupDirection::Above
+  guard! dir is @components.PopupDirection::Above
 }
 
 ///|
 test "completion_popup_rect_directed Auto prefers Below when both fit" {
   // anchor at row 5, popup height 3
   // space below = 20 - 6 = 14 (fits), space above = 5 (fits)
-  let (rect, dir) = completion_popup_rect_directed(
+  let (rect, dir) = @components.completion_popup_rect_directed(
     5,
     0,
     1,
@@ -127,17 +127,17 @@ test "completion_popup_rect_directed Auto prefers Below when both fit" {
     20,
     10,
     3,
-    direction=PopupDirection::Auto,
+    direction=@components.PopupDirection::Auto,
   )
   assert_true(rect.row == 6)
-  guard! dir is PopupDirection::Below
+  guard! dir is @components.PopupDirection::Below
 }
 
 ///|
 test "completion_popup_rect_directed Auto chooses Above when below doesn't fit" {
   // anchor at row 18, popup height 5
   // space below = 20 - 19 = 1 (doesn't fit), space above = 18 (fits)
-  let (rect, dir) = completion_popup_rect_directed(
+  let (rect, dir) = @components.completion_popup_rect_directed(
     18,
     0,
     1,
@@ -145,10 +145,10 @@ test "completion_popup_rect_directed Auto chooses Above when below doesn't fit" 
     20,
     10,
     5,
-    direction=PopupDirection::Auto,
+    direction=@components.PopupDirection::Auto,
   )
   assert_true(rect.row == 13) // 18 - 5
-  guard! dir is PopupDirection::Above
+  guard! dir is @components.PopupDirection::Above
 }
 
 ///|
@@ -156,7 +156,7 @@ test "completion_popup_rect_directed Auto fallback picks larger space" {
   // anchor at row 3, viewport 10, popup height 8
   // space below = 10 - 4 = 6 (doesn't fit), space above = 3 (doesn't fit)
   // 6 > 3, so Below wins
-  let (rect, dir) = completion_popup_rect_directed(
+  let (rect, dir) = @components.completion_popup_rect_directed(
     3,
     0,
     1,
@@ -164,10 +164,10 @@ test "completion_popup_rect_directed Auto fallback picks larger space" {
     10,
     10,
     8,
-    direction=PopupDirection::Auto,
+    direction=@components.PopupDirection::Auto,
   )
   assert_true(rect.row == 4)
-  guard! dir is PopupDirection::Below
+  guard! dir is @components.PopupDirection::Below
 }
 
 ///|
@@ -175,7 +175,7 @@ test "completion_popup_rect_directed Auto fallback picks Above when above is lar
   // anchor at row 7, viewport 10, popup height 8
   // space below = 10 - 8 = 2 (doesn't fit), space above = 7 (doesn't fit)
   // 7 > 2, so Above wins
-  let (rect, dir) = completion_popup_rect_directed(
+  let (rect, dir) = @components.completion_popup_rect_directed(
     7,
     0,
     1,
@@ -183,9 +183,9 @@ test "completion_popup_rect_directed Auto fallback picks Above when above is lar
     10,
     10,
     8,
-    direction=PopupDirection::Auto,
+    direction=@components.PopupDirection::Auto,
   )
   // above = 7 - 8 = -1, clamped to 0
   assert_true(rect.row == 0)
-  guard! dir is PopupDirection::Above
+  guard! dir is @components.PopupDirection::Above
 }

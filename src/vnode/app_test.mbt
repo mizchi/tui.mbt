@@ -1,15 +1,15 @@
 ///|
 test "VNodeApp: simple render" {
-  let app = VNodeApp::new(20, 5)
-  let output = app.render(text("Hello"))
+  let app = @vnode.VNodeApp::new(20, 5)
+  let output = app.render(@vnode.text("Hello"))
   // Output should contain "Hello"
   assert_true(output.contains("Hello"))
 }
 
 ///|
 test "VNodeApp: row layout" {
-  let app = VNodeApp::new(20, 5)
-  let node = row([text("A"), text("B"), text("C")])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.row([@vnode.text("A"), @vnode.text("B"), @vnode.text("C")])
   let output = app.render(node)
   assert_true(output.contains("A"))
   assert_true(output.contains("B"))
@@ -18,8 +18,8 @@ test "VNodeApp: row layout" {
 
 ///|
 test "VNodeApp: column layout" {
-  let app = VNodeApp::new(20, 5)
-  let node = column([text("Line 1"), text("Line 2")])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.column([@vnode.text("Line 1"), @vnode.text("Line 2")])
   let output = app.render(node)
   assert_true(output.contains("Line 1"))
   assert_true(output.contains("Line 2"))
@@ -27,11 +27,11 @@ test "VNodeApp: column layout" {
 
 ///|
 test "VNodeApp: nested layout" {
-  let app = VNodeApp::new(30, 10)
-  let node = column([
-    row([text("Header")]),
-    row([text("Content")]),
-    row([text("Footer")]),
+  let app = @vnode.VNodeApp::new(30, 10)
+  let node = @vnode.column([
+    @vnode.row([@vnode.text("Header")]),
+    @vnode.row([@vnode.text("Content")]),
+    @vnode.row([@vnode.text("Footer")]),
   ])
   let output = app.render(node)
   assert_true(output.contains("Header"))
@@ -41,8 +41,8 @@ test "VNodeApp: nested layout" {
 
 ///|
 test "VNodeApp: styled text" {
-  let app = VNodeApp::new(20, 5)
-  let node = text("Red Text", fg="red")
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.text("Red Text", fg="red")
   let output = app.render(node)
   // Output should contain the text
   assert_true(output.contains("Red Text"))
@@ -52,8 +52,8 @@ test "VNodeApp: styled text" {
 
 ///|
 test "VNodeApp: border" {
-  let app = VNodeApp::new(20, 8)
-  let node = column(border="single", padding=1.0, [text("Inside")])
+  let app = @vnode.VNodeApp::new(20, 8)
+  let node = @vnode.column(border="single", padding=1.0, [@vnode.text("Inside")])
   let output = app.render(node)
   // Should contain border characters
   assert_true(output.contains("Inside"))
@@ -63,24 +63,24 @@ test "VNodeApp: border" {
 
 ///|
 test "VNodeApp: diff rendering" {
-  let app = VNodeApp::new(20, 5)
+  let app = @vnode.VNodeApp::new(20, 5)
 
   // First render - clears screen and renders full
-  let output1 = app.render(text("Hello"))
+  let output1 = app.render(@vnode.text("Hello"))
   assert_true(output1.contains("Hello"))
 
   // Second render with different content - uses diff
   // Diff output may not contain "World" as a continuous string
   // but should produce valid ANSI output
-  let output2 = app.render(text("World"))
+  let output2 = app.render(@vnode.text("World"))
   // Just verify it produces some output (diff or characters)
   assert_true(output2.length() > 0)
 }
 
 ///|
 test "VNodeApp: hit test" {
-  let app = VNodeApp::new(20, 5)
-  let node = column(id="clickable", [text("Click me")])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.column(id="clickable", [@vnode.text("Click me")])
   let _ = app.render(node)
 
   // Hit test should find the component
@@ -90,8 +90,8 @@ test "VNodeApp: hit test" {
 
 ///|
 test "VNodeApp: layout rects" {
-  let app = VNodeApp::new(20, 5)
-  let node = column(id="root", [row(id="row", [text("A")])])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.column(id="root", [@vnode.row(id="row", [@vnode.text("A")])])
   let _ = app.render(node)
   let rects = app.layout_rects()
   let mut has_root = false
@@ -109,16 +109,16 @@ test "VNodeApp: layout rects" {
 
 ///|
 test "render_vnode_once: simple" {
-  let output = render_vnode_once(20, 5, text("Test"))
+  let output = @vnode.render_vnode_once(20, 5, @vnode.text("Test"))
   assert_true(output.contains("Test"))
 }
 
 ///|
 test "VNodeApp: show conditional" {
-  let app = VNodeApp::new(20, 5)
+  let app = @vnode.VNodeApp::new(20, 5)
 
   // Visible
-  let node1 = show(fn() { true }, fn() { text("Visible") })
+  let node1 = @vnode.show(fn() { true }, fn() { @vnode.text("Visible") })
   let output1 = app.render(node1)
   assert_true(output1.contains("Visible"))
 
@@ -126,16 +126,16 @@ test "VNodeApp: show conditional" {
   app.clear_prev_buffer()
 
   // Hidden
-  let node2 = show(fn() { false }, fn() { text("Hidden") })
+  let node2 = @vnode.show(fn() { false }, fn() { @vnode.text("Hidden") })
   let output2 = app.render(node2)
   assert_false(output2.contains("Hidden"))
 }
 
 ///|
 test "VNodeApp: for_each" {
-  let app = VNodeApp::new(30, 10)
+  let app = @vnode.VNodeApp::new(30, 10)
   let items = ["Item 1", "Item 2", "Item 3"]
-  let node = for_each(fn() { items.map(fn(s) { text(s) }) })
+  let node = @vnode.for_each(fn() { items.map(fn(s) { @vnode.text(s) }) })
   let output = app.render(node)
   assert_true(output.contains("Item 1"))
   assert_true(output.contains("Item 2"))
@@ -144,9 +144,9 @@ test "VNodeApp: for_each" {
 
 ///|
 test "VNodeApp: text_dyn" {
-  let app = VNodeApp::new(20, 5)
-  let counter : Ref[Int] = Ref(0)
-  let node = text_dyn(fn() { "Count: " + counter.val.to_string() })
+  let app = @vnode.VNodeApp::new(20, 5)
+  let counter : Ref[Int32] = Ref(0)
+  let node = @vnode.text_dyn(fn() { "Count: " + counter.val.to_string() })
 
   // First render
   let output1 = app.render(node)
@@ -161,14 +161,20 @@ test "VNodeApp: text_dyn" {
 
 ///|
 test "VNodeApp: component boundary" {
-  let app = VNodeApp::new(20, 5)
+  let app = @vnode.VNodeApp::new(20, 5)
 
   // Define a reusable component
-  fn my_button(label : String) -> TuiNode {
-    component(fn() { row(border="single", padding_x=1.0, [text(label)]) })
+  fn my_button(label : String) -> @vnode.TuiNode {
+    @vnode.component(fn() {
+      @vnode.row(border="single", padding_x=1.0, [@vnode.text(label)])
+    })
   }
 
-  let node = row([my_button("OK"), hspace(1.0), my_button("Cancel")])
+  let node = @vnode.row([
+    my_button("OK"),
+    @vnode.hspace(1.0),
+    my_button("Cancel"),
+  ])
   let output = app.render(node)
   assert_true(output.contains("OK"))
   assert_true(output.contains("Cancel"))
@@ -176,11 +182,11 @@ test "VNodeApp: component boundary" {
 
 ///|
 test "VNodeApp: nested show" {
-  let app = VNodeApp::new(20, 5)
+  let app = @vnode.VNodeApp::new(20, 5)
   let show_outer = true
   let show_inner = true
-  let node = show(fn() { show_outer }, fn() {
-    show(fn() { show_inner }, fn() { text("Nested") })
+  let node = @vnode.show(fn() { show_outer }, fn() {
+    @vnode.show(fn() { show_inner }, fn() { @vnode.text("Nested") })
   })
   let output = app.render(node)
   assert_true(output.contains("Nested"))
@@ -190,8 +196,8 @@ test "VNodeApp: nested show" {
 test "VNodeApp: border styles" {
   // Test different border styles
   for style in ["single", "double", "rounded", "ascii"] {
-    let app = VNodeApp::new(15, 5)
-    let node = row(border=style, padding=1.0, [text("Box")])
+    let app = @vnode.VNodeApp::new(15, 5)
+    let node = @vnode.row(border=style, padding=1.0, [@vnode.text("Box")])
     let output = app.render(node)
     assert_true(output.contains("Box"))
   }
@@ -199,13 +205,15 @@ test "VNodeApp: border styles" {
 
 ///|
 test "VNodeApp: event handler registration" {
-  let app = VNodeApp::new(20, 5)
+  let app = @vnode.VNodeApp::new(20, 5)
   let clicked : Ref[Bool] = Ref(false)
 
   // Create a node with on_click handler
-  let node = row(id="btn", on_click=Some(fn(_event) { clicked.val = true }), [
-    text("Click me"),
-  ])
+  let node = @vnode.row(
+    id="btn",
+    on_click=Some(fn(_event) { clicked.val = true }),
+    [@vnode.text("Click me")],
+  )
 
   // Render to register handlers
   let _ = app.render(node)
@@ -216,17 +224,17 @@ test "VNodeApp: event handler registration" {
 
 ///|
 test "VNodeApp: handle_click dispatches event" {
-  let app = VNodeApp::new(20, 5)
-  let click_count : Ref[Int] = Ref(0)
+  let app = @vnode.VNodeApp::new(20, 5)
+  let click_count : Ref[Int32] = Ref(0)
 
   // Create a clickable button at a known position
-  let node = column(width=20.0, height=5.0, [
-    row(
+  let node = @vnode.column(width=20.0, height=5.0, [
+    @vnode.row(
       id="my-btn",
       on_click=Some(fn(_event) { click_count.val = click_count.val + 1 }),
       border="single",
       padding=1.0,
-      [text("Button")],
+      [@vnode.text("Button")],
     ),
   ])
 
@@ -261,20 +269,25 @@ test "completion popup: items in single lines" {
   let items = ["apple", "apricot", "avocado"]
   let selected = 1
   let query = "ap"
-  fn render_item(item : String, idx : Int) -> TuiNode {
+  fn render_item(item : String, idx : Int32) -> @vnode.TuiNode {
     let is_selected = idx == selected
     let bg = if is_selected { "rgb(30,80,120)" } else { "rgb(60,60,60)" }
     let suffix = item.unsafe_substring(start=query.length(), end=item.length())
-    row(bg~, [
-      text(query, fg="cyan", bold=is_selected),
-      text(suffix, fg=if is_selected { "white" } else { "rgb(150,150,150)" }),
+    @vnode.row(bg~, [
+      @vnode.text(query, fg="cyan", bold=is_selected),
+      @vnode.text(
+        suffix,
+        fg=if is_selected { "white" } else { "rgb(150,150,150)" },
+      ),
     ])
   }
 
-  let popup = column(items.mapi(fn(idx, item) { render_item(item, idx) }))
+  let popup = @vnode.column(
+    items.mapi(fn(idx, item) { render_item(item, idx) }),
+  )
 
   // Use render_to_lines to verify each item is on its own line
-  let lines = render_to_lines(popup)
+  let lines = @vnode.render_to_lines(popup)
   inspect(lines.length(), content="3")
 
   // Each line should contain the query prefix "ap"
@@ -293,18 +306,23 @@ test "completion popup: render_to_lines" {
   let items = ["apple", "apricot", "avocado"]
   let selected = 1
   let query = "ap"
-  fn render_item(item : String, idx : Int) -> TuiNode {
+  fn render_item(item : String, idx : Int32) -> @vnode.TuiNode {
     let is_selected = idx == selected
     let bg = if is_selected { "rgb(30,80,120)" } else { "rgb(60,60,60)" }
     let suffix = item.unsafe_substring(start=query.length(), end=item.length())
-    row(bg~, [
-      text(query, fg="cyan", bold=is_selected),
-      text(suffix, fg=if is_selected { "white" } else { "rgb(150,150,150)" }),
+    @vnode.row(bg~, [
+      @vnode.text(query, fg="cyan", bold=is_selected),
+      @vnode.text(
+        suffix,
+        fg=if is_selected { "white" } else { "rgb(150,150,150)" },
+      ),
     ])
   }
 
-  let popup = column(items.mapi(fn(idx, item) { render_item(item, idx) }))
-  let lines = render_to_lines(popup)
+  let popup = @vnode.column(
+    items.mapi(fn(idx, item) { render_item(item, idx) }),
+  )
+  let lines = @vnode.render_to_lines(popup)
   // Should have 3 lines, one for each item
   inspect(lines.length(), content="3")
   for line in lines {
@@ -314,8 +332,12 @@ test "completion popup: render_to_lines" {
 
 ///|
 test "render_overlay_at: positions content correctly" {
-  let popup = column([text("Line 1"), text("Line 2"), text("Line 3")])
-  let overlay = render_overlay_at(5, 10, popup)
+  let popup = @vnode.column([
+    @vnode.text("Line 1"),
+    @vnode.text("Line 2"),
+    @vnode.text("Line 3"),
+  ])
+  let overlay = @vnode.render_overlay_at(5, 10, popup)
 
   // Output should contain ANSI cursor positioning sequences
   // ansi_move_to converts 0-indexed to 1-indexed: (y, x) -> ESC[y+1;x+1H
@@ -338,9 +360,9 @@ test "render_overlay_at: positions content correctly" {
 
 ///|
 test "VNodeApp: dispatch_hover returns id on Move event" {
-  let app = VNodeApp::new(20, 5)
-  let node = column(width=20.0, height=5.0, [
-    row(id="btn-a", border="single", padding=1.0, [text("A")]),
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.column(width=20.0, height=5.0, [
+    @vnode.row(id="btn-a", border="single", padding=1.0, [@vnode.text("A")]),
   ])
   let _ = app.render(node)
   match app.find_by_id("btn-a") {
@@ -363,8 +385,8 @@ test "VNodeApp: dispatch_hover returns id on Move event" {
 
 ///|
 test "VNodeApp: dispatch_hover returns empty on miss" {
-  let app = VNodeApp::new(20, 5)
-  let node = row(id="btn", width=5.0, height=3.0, [text("X")])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.row(id="btn", width=5.0, height=3.0, [@vnode.text("X")])
   let _ = app.render(node)
   // Move to far corner, outside the button
   let event : @events.MouseEvent = {
@@ -380,8 +402,8 @@ test "VNodeApp: dispatch_hover returns empty on miss" {
 
 ///|
 test "VNodeApp: dispatch_hover ignores Press events" {
-  let app = VNodeApp::new(20, 5)
-  let node = row(id="btn", [text("X")])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.row(id="btn", [@vnode.text("X")])
   let _ = app.render(node)
   let event : @events.MouseEvent = {
     event_type: @events.MouseEventType::Press,
@@ -396,20 +418,20 @@ test "VNodeApp: dispatch_hover ignores Press events" {
 
 ///|
 test "VNodeApp: dispatch_hover fires Hover handler" {
-  let app = VNodeApp::new(20, 5)
+  let app = @vnode.VNodeApp::new(20, 5)
   let hover_received : Ref[String] = Ref("")
-  let node = column(width=20.0, height=5.0, [
-    row(
+  let node = @vnode.column(width=20.0, height=5.0, [
+    @vnode.row(
       id="hover-btn",
       on_click=Some(fn(event) {
         match event {
-          TuiEvent::Hover(id~, ..) => hover_received.val = id
+          @vnode.TuiEvent::Hover(id~, ..) => hover_received.val = id
           _ => ()
         }
       }),
       border="single",
       padding=1.0,
-      [text("Hover me")],
+      [@vnode.text("Hover me")],
     ),
   ])
   let _ = app.render(node)
@@ -433,8 +455,10 @@ test "VNodeApp: dispatch_hover fires Hover handler" {
 
 ///|
 test "VNodeApp: dispatch_hover with Drag None event" {
-  let app = VNodeApp::new(20, 5)
-  let node = row(id="drag-target", width=20.0, height=5.0, [text("Drag")])
+  let app = @vnode.VNodeApp::new(20, 5)
+  let node = @vnode.row(id="drag-target", width=20.0, height=5.0, [
+    @vnode.text("Drag"),
+  ])
   let _ = app.render(node)
   let event : @events.MouseEvent = {
     event_type: @events.MouseEventType::Drag,

@@ -1,14 +1,20 @@
 ///|
-fn clamp_byte(value : Int) -> Byte {
+fn clamp_byte(value : Int32) -> Byte {
   let v = if value < 0 { 0 } else if value > 255 { 255 } else { value }
   v.to_byte()
 }
 
 ///|
-pub fn solid_rgb(width : Int, height : Int, r : Int, g : Int, b : Int) -> Bytes {
+pub fn solid_rgb(
+  width : Int32,
+  height : Int32,
+  r : Int32,
+  g : Int32,
+  b : Int32,
+) -> Bytes {
   let w = if width <= 0 { 1 } else { width }
   let h = if height <= 0 { 1 } else { height }
-  let buf = Buffer(size_hint=w * h * 3)
+  let buf = Buffer(capacity=w * h * 3)
   let rb = clamp_byte(r)
   let gb = clamp_byte(g)
   let bb = clamp_byte(b)
@@ -23,10 +29,10 @@ pub fn solid_rgb(width : Int, height : Int, r : Int, g : Int, b : Int) -> Bytes 
 }
 
 ///|
-pub fn pattern_rgb(width : Int, height : Int, seed : Int) -> Bytes {
+pub fn pattern_rgb(width : Int32, height : Int32, seed : Int32) -> Bytes {
   let w = if width <= 0 { 1 } else { width }
   let h = if height <= 0 { 1 } else { height }
-  let buf = Buffer(size_hint=w * h * 3)
+  let buf = Buffer(capacity=w * h * 3)
   let seed_base = if seed < 0 { -seed } else { seed }
   for y in 0..<h {
     let yv = y * 23 + seed_base * 13

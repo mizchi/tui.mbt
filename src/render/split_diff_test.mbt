@@ -35,7 +35,7 @@ fn strip_ansi_local(input : String) -> String {
 
 ///|
 /// Helper to count non-empty characters in a string (excluding ANSI codes)
-fn count_visible_chars(s : String) -> Int {
+fn count_visible_chars(s : String) -> Int32 {
   let plain = strip_ansi_local(s)
   let mut count = 0
   for c in plain {
@@ -48,9 +48,9 @@ fn count_visible_chars(s : String) -> Int {
 
 ///|
 test "buffer_diff: unchanged buffer produces minimal output" {
-  let buf1 = CharBuffer::new(20, 5)
-  let buf2 = CharBuffer::new(20, 5)
-  let style = TextStyle::default()
+  let buf1 = @render.CharBuffer::new(20, 5)
+  let buf2 = @render.CharBuffer::new(20, 5)
+  let style = @render.TextStyle::default()
 
   // Write same content to both buffers
   let _ = buf1.write_text(0, 0, "Hello", style, 20)
@@ -62,9 +62,9 @@ test "buffer_diff: unchanged buffer produces minimal output" {
 
 ///|
 test "buffer_diff: single cell change produces minimal diff" {
-  let prev = CharBuffer::new(20, 5)
-  let current = CharBuffer::new(20, 5)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(20, 5)
+  let current = @render.CharBuffer::new(20, 5)
+  let style = @render.TextStyle::default()
 
   // Write same content initially
   let _ = prev.write_text(0, 0, "Hello", style, 20)
@@ -82,9 +82,9 @@ test "buffer_diff: single cell change produces minimal diff" {
 test "buffer_diff: left pane change only affects left side" {
   let width = 20
   let height = 5
-  let prev = CharBuffer::new(width, height)
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height)
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Simulate a vertical split: left (0-9) and right (10-19)
   // Initial state: "Left" on left, "Right" on right
@@ -105,9 +105,9 @@ test "buffer_diff: left pane change only affects left side" {
 test "buffer_diff: right pane change only affects right side" {
   let width = 20
   let height = 5
-  let prev = CharBuffer::new(width, height)
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height)
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Simulate a vertical split
   let _ = prev.write_text(0, 1, "Left", style, 10)
@@ -127,9 +127,9 @@ test "buffer_diff: right pane change only affects right side" {
 test "buffer_diff: multiple rows changed in one pane" {
   let width = 20
   let height = 5
-  let prev = CharBuffer::new(width, height)
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height)
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Left pane content (rows 0-4, cols 0-9)
   let _ = prev.write_text(0, 0, "Line 1", style, 10)
@@ -163,9 +163,9 @@ test "buffer_diff: multiple rows changed in one pane" {
 test "buffer_diff: border unchanged when content changes" {
   let width = 20
   let height = 5
-  let prev = CharBuffer::new(width, height)
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height)
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Draw a border (unchanged in both)
   let border = @core.BorderChars::single()
@@ -207,9 +207,9 @@ test "buffer_diff: border unchanged when content changes" {
 test "buffer_diff: CJK text change in split pane" {
   let width = 24
   let height = 3
-  let prev = CharBuffer::new(width, height)
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height)
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Left pane with CJK (cols 0-11)
   let _ = prev.write_text(0, 1, "日本語", style, 12) // 6 display width
@@ -233,9 +233,9 @@ test "buffer_diff: CJK text change in split pane" {
 test "buffer_diff: partial row update" {
   let width = 30
   let height = 3
-  let prev = CharBuffer::new(width, height)
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height)
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Write a full row
   let _ = prev.write_text(0, 1, "AAAAAABBBBBBCCCCCC", style, 30)
@@ -255,9 +255,9 @@ test "buffer_diff: partial row update" {
 test "buffer_diff: empty to content transition" {
   let width = 20
   let height = 3
-  let prev = CharBuffer::new(width, height) // Empty buffer
-  let current = CharBuffer::new(width, height)
-  let style = TextStyle::default()
+  let prev = @render.CharBuffer::new(width, height) // Empty buffer
+  let current = @render.CharBuffer::new(width, height)
+  let style = @render.TextStyle::default()
 
   // Add content to left side only
   let _ = current.write_text(0, 1, "Hello", style, 10)

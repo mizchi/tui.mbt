@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "experiment-eval-ui"
+
+// Values
+
+// Errors
+
+// Types and methods
+type BorderGlyphs
+
+type DiffStats
+
+type InferStats
+
+type OutputOptions
+
+type Pattern
+
+type PatternReport
+
+type Rect
+
+type RectDiff
+
+type RenderResult
+
+// Type aliases
+
+// Traits

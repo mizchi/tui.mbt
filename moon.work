@@ -1,5 +1,7 @@
 members = [
   ".",
+  "./terminal_buffer",
+  "./terminal_protocol",
   "./examples/command-launcher",
   "./examples/completion",
   "./examples/components",
@@ -7,11 +9,14 @@ members = [
   "./examples/form",
   "./examples/grid-area",
   "./examples/grid-layout",
+  "./examples/kitty-graphics",
   "./examples/lint",
   "./examples/popup",
+  "./examples/roguelike",
   "./examples/simple",
   "./examples/snapshot",
   "./examples/snapshot-ansi",
   "./examples/toadlike",
   "./examples/wizard",
+  "./experiments/eval_ui",
 ]
